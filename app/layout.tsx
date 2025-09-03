@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProviders } from "./components/providers/auth-provider";
 import { ThemeProvider } from "./components/providers/theme-provider";
+import { Navigation } from "@/components/shared/navigation";
+import { Footer } from "@/components/shared/footer";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,7 +17,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Taskify",
+  title: "Avinto PM",
   description: "Internal Project Managment Application",
   icons: {
     icon: "./logo.svg",
@@ -39,7 +41,21 @@ export default function RootLayout({
             enableSystem
             disableTransitionOnChange
           >
-            {children}
+            <div className=" flex flex-col">
+              <div className="w-full border-b">
+                <div className="container mx-auto">
+                  <Navigation />
+                </div>
+              </div>
+
+              {children}
+
+              {/* <div className="w-full border-t mt-auto">
+                <div className="container mx-auto">
+                  <Footer />
+                </div>
+              </div> */}
+            </div>
           </ThemeProvider>
         </AuthProviders>
       </body>

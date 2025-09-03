@@ -50,6 +50,9 @@
   --color-obsidian-black: var(--obsidian-black);
   --color-brand-white: var(--brand-white);
   --color-sandlight: var(--sandlight);
+
+  --color-core-blue-900: var(--core-blue-900);
+  --color-core-blue-800: var(--core-blue-800);
 }
 
 :root {
@@ -94,6 +97,9 @@
   --obsidian-black: #111111;
   --brand-white: #ffffff;
   --sandlight: #fdf0d7;
+
+  --core-blue-900: #1360b3;
+  --core-blue-800: #337dcc;
 }
 
 .dark {
@@ -137,6 +143,9 @@
   --obsidian-black: #000000;
   --brand-white: #f5f5f5;
   --sandlight: #3e2f1c;
+
+  --core-blue-900: #0c437d;
+  --core-blue-800: #0c437d;
 }
 
 @layer base {
