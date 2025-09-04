@@ -1,3 +1,11 @@
+export interface TUser {
+  id: string;
+  name: string;
+  email: string;
+  imageUrl: string;
+  createdAt: number;
+}
+
 export interface Task {
   id: string;
   title: string;
