@@ -1,5 +1,8 @@
 import { query } from "./_generated/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
+import { v } from "convex/values";
+
+import { toUserResponse } from "./helper";
 
 export const getCurrentUser = query({
   handler: async (ctx) => {
@@ -13,12 +16,21 @@ export const getCurrentUser = query({
 
     if (!user) return null;
 
-    return {
-      id: user._id.toString(),
-      name: user.name,
-      email: user.email,
-      imageUrl: user.image,
-      createdAt: user._creationTime,
-    };
+    return toUserResponse(user);
+  },
+});
+
+export const getAllUsers = query({
+  handler: async (ctx) => {
+    const allUsers = await ctx.db.query("users").collect();
+    return allUsers.map(toUserResponse);
+  },
+});
+
+export const getUserById = query({
+  args: { id: v.id("users") },
+  handler: async (ctx, args) => {
+    const user = await ctx.db.get(args.id);
+    return user ? toUserResponse(user) : null;
   },
 });

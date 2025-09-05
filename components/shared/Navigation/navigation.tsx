@@ -17,7 +17,7 @@ import { TUser } from "@/types/types";
 import Loading from "@/app/loading";
 export function Navigation() {
   const user = useQuery(api.users.getCurrentUser);
-  console.log(user);
+
   const [isLoading, setIsLoading] = useState(false);
 
   const { signOut } = useAuthActions();

@@ -1,174 +1,84 @@
-export interface User {
-  id: string;
-  email: string;
-  name: string;
-  avatar?: string;
-}
+import { Project } from "@/schema/project";
 
-export interface Project {
-  id: string;
-  name: string;
-  description: string;
-  createdAt: string;
-  updatedAt: string;
-  members: User[];
-}
-
-export interface Task {
-  id: string;
-  title: string;
-  description: string;
-  status: string;
-  priority: "low" | "medium" | "high";
-  assignee?: User;
-  createdAt: string;
-  updatedAt: string;
-  projectId: string;
-  comments: Comment[];
-  attachments: string[];
-}
-
-export interface Comment {
-  id: string;
-  content: string;
-  author: User;
-  createdAt: string;
-  replies: Comment[];
-}
-
-export interface Column {
-  id: string;
-  title: string;
-  order: number;
-  projectId: string;
-}
-
-export interface Resource {
-  id: string;
-  title: string;
-  url: string;
-  projectId: string;
-}
-
-// Mock users
-export const mockUsers: User[] = [
-  {
-    id: "1",
-    email: "john@example.com",
-    name: "John Doe",
-    avatar: "/diverse-user-avatars.png",
-  },
-  {
-    id: "2",
-    email: "jane@example.com",
-    name: "Jane Smith",
-    avatar: "/female-user-avatar.png",
-  },
-  {
-    id: "3",
-    email: "mike@example.com",
-    name: "Mike Johnson",
-    avatar: "/male-user-avatar.png",
-  },
-];
-
-// Mock projects
 export const mockProjects: Project[] = [
   {
     id: "1",
     name: "Website Redesign",
-    description: "Complete redesign of the company website with modern UI/UX",
-    createdAt: "2024-01-15T10:00:00Z",
-    updatedAt: "2024-01-20T15:30:00Z",
-    members: [mockUsers[0], mockUsers[1]],
+    description:
+      "Complete overhaul of the company website with modern design and improved UX.",
+    project_manager: [
+      { id: "1", name: "Alice Johnson", email: "alice@example.com" },
+    ],
+    team_members: [
+      { id: "2", name: "Bob Smith", email: "bob@example.com" },
+      { id: "3", name: "Carol Davis", email: "carol@example.com" },
+    ],
+    start_date: "2024-01-15",
+    end_date: "2024-03-30",
+    project_status: "in_progress",
+    priority: "high",
+    created_by: { id: "1", name: "Alice Johnson", email: "alice@example.com" },
+    created_at: "2024-01-10",
+    progress: 65,
   },
   {
     id: "2",
     name: "Mobile App Development",
-    description: "Native mobile application for iOS and Android platforms",
-    createdAt: "2024-01-10T09:00:00Z",
-    updatedAt: "2024-01-22T11:45:00Z",
-    members: [mockUsers[1], mockUsers[2]],
-  },
-  {
-    id: "3",
-    name: "Marketing Campaign",
-    description: "Q1 marketing campaign for product launch",
-    createdAt: "2024-01-05T14:00:00Z",
-    updatedAt: "2024-01-18T16:20:00Z",
-    members: [mockUsers[0], mockUsers[2]],
-  },
-];
-
-// Mock columns
-export const mockColumns: Column[] = [
-  { id: "1", title: "To Do", order: 1, projectId: "1" },
-  { id: "2", title: "In Progress", order: 2, projectId: "1" },
-  { id: "3", title: "In Testing", order: 3, projectId: "1" },
-  { id: "4", title: "Done", order: 4, projectId: "1" },
-];
-
-// Mock tasks
-export const mockTasks: Task[] = [
-  {
-    id: "1",
-    title: "Design Homepage Layout",
-    description: "Create wireframes and mockups for the new homepage design",
-    status: "To Do",
-    priority: "high",
-    assignee: mockUsers[0],
-    createdAt: "2024-01-15T10:00:00Z",
-    updatedAt: "2024-01-15T10:00:00Z",
-    projectId: "1",
-    comments: [],
-    attachments: [],
-  },
-  {
-    id: "2",
-    title: "Implement Navigation",
-    description: "Build responsive navigation component with mobile menu",
-    status: "In Progress",
-    priority: "medium",
-    assignee: mockUsers[1],
-    createdAt: "2024-01-16T11:00:00Z",
-    updatedAt: "2024-01-18T14:30:00Z",
-    projectId: "1",
-    comments: [],
-    attachments: [],
-  },
-  {
-    id: "3",
-    title: "Setup Testing Environment",
-    description: "Configure testing tools and write initial test cases",
-    status: "In Testing",
+    description:
+      "Native iOS and Android app development for customer engagement and service delivery.",
+    project_manager: [
+      { id: "4", name: "David Wilson", email: "david@example.com" },
+    ],
+    team_members: [
+      { id: "5", name: "Emma Brown", email: "emma@example.com" },
+      { id: "6", name: "Frank Miller", email: "frank@example.com" },
+    ],
+    start_date: "2024-02-01",
+    end_date: "2024-06-15",
+    project_status: "in_progress",
     priority: "low",
-    assignee: mockUsers[2],
-    createdAt: "2024-01-17T09:00:00Z",
-    updatedAt: "2024-01-19T16:00:00Z",
-    projectId: "1",
-    comments: [],
-    attachments: [],
-  },
-];
-
-// Mock resources
-export const mockResources: Resource[] = [
-  {
-    id: "1",
-    title: "Design System Documentation",
-    url: "https://design-system.example.com",
-    projectId: "1",
-  },
-  {
-    id: "2",
-    title: "API Documentation",
-    url: "https://api-docs.example.com",
-    projectId: "1",
+    created_by: { id: "4", name: "David Wilson", email: "david@example.com" },
+    created_at: "2024-01-25",
+    progress: 30,
   },
   {
     id: "3",
-    title: "Project Requirements",
-    url: "https://requirements.example.com",
-    projectId: "1",
+    name: "Database Migration",
+    description:
+      "Migrate legacy database to modern cloud infrastructure with improved performance.",
+    project_manager: [
+      { id: "7", name: "Grace Lee", email: "grace@example.com" },
+    ],
+    team_members: [
+      { id: "8", name: "Henry Taylor", email: "henry@example.com" },
+      { id: "9", name: "Ivy Chen", email: "ivy@example.com" },
+    ],
+    start_date: "2024-01-28",
+    end_date: "2024-04-10",
+    project_status: "completed",
+    priority: "medium",
+    created_by: { id: "7", name: "Grace Lee", email: "grace@example.com" },
+    created_at: "2024-01-20",
+    progress: 100,
+  },
+  {
+    id: "4",
+    name: "Marketing Campaign",
+    description:
+      "Q2 digital marketing campaign across social media platforms and email marketing.",
+    project_manager: [
+      { id: "10", name: "Jack Anderson", email: "jack@example.com" },
+    ],
+    team_members: [
+      { id: "11", name: "Kate Roberts", email: "kate@example.com" },
+      { id: "12", name: "Liam Scott", email: "liam@example.com" },
+    ],
+    start_date: "2024-02-10",
+    end_date: "2024-05-01",
+    project_status: "on_hold",
+    priority: "low",
+    created_by: { id: "10", name: "Jack Anderson", email: "jack@example.com" },
+    created_at: "2024-02-05",
+    progress: 15,
   },
 ];

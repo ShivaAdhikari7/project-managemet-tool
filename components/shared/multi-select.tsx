@@ -1,10 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { ChevronsUpDown, X } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Badge } from "@/components/ui/badge";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/ui/button";
 import {
   Command,
   CommandEmpty,
@@ -18,146 +17,131 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
 
-interface MultiSelectProps {
-  options?: { label: string; value: string }[];
-  value: string[];
-  onChange: (selected: string[]) => void;
-  placeholder?: string;
-  className?: string;
-  isLoading?: boolean;
-  disabled?: boolean;
+interface Option {
+  value: string;
+  label: string;
+  email?: string;
 }
 
-export default function MultiSelect({
-  options,
-  value,
-  onChange,
-  placeholder = "Select items...",
-  className,
-  isLoading = false,
-  disabled = false,
-}: MultiSelectProps) {
-  const [open, setOpen] = React.useState(false);
+interface MultiSelectProps {
+  options: Option[];
+  selected: string[];
+  onChange: (selected: string[]) => void;
+  placeholder?: string;
+  searchPlaceholder?: string;
+  className?: string;
+}
 
-  const handleUnselect = (item: string) => {
-    onChange(value.filter((i) => i !== item));
-  };
+const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
+  (
+    {
+      options,
+      selected,
+      onChange,
+      placeholder = "Select items...",
+      searchPlaceholder = "Search...",
+      className,
+    },
+    ref
+  ) => {
+    const [open, setOpen] = React.useState(false);
 
-  const handleSelect = (item: string) => {
-    if (value.includes(item)) {
-      handleUnselect(item);
-    } else {
-      onChange([...value, item]);
-    }
-  };
+    const handleUnselect = (value: string) => {
+      onChange(selected.filter((item) => item !== value));
+    };
 
-  return (
-    <div className={cn("w-full", className)}>
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger
-          className={cn(
-            "flex h-12 w-full transition-all items-center justify-between rounded-md border border-input bg-background text-sm",
-            "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
-            "disabled:cursor-not-allowed disabled:opacity-50",
-            "hover:bg-accent hover:text-accent-foreground"
-          )}
-          disabled={disabled}
-          aria-expanded={open}
-        >
-          <div className="flex justify-between flex-1 overflow-hidden">
-            <div
-              className="flex gap-1 flex-1 py-2 px-3 overflow-x-auto"
-              style={{
-                scrollbarWidth: "thin",
-                scrollbarColor: "hsl(var(--border)) transparent",
-              }}
+    const handleSelect = (value: string) => {
+      const isSelected = selected.includes(value);
+
+      if (isSelected) {
+        handleUnselect(value);
+      } else {
+        onChange([...selected, value]);
+      }
+    };
+
+    const getOptionLabel = (value: string) => {
+      const option = options.find((opt) => opt.value === value);
+      return option ? option.label : value;
+    };
+
+    return (
+      <div ref={ref} className={cn("w-full", className)}>
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger asChild>
+            <Button
+              variant="outline"
+              role="combobox"
+              aria-expanded={open}
+              className="w-full justify-between min-h-10 h-auto p-2 bg-transparent"
             >
-              {value.length === 0 ? (
-                <span className="text-muted-foreground truncate">
-                  {placeholder}
-                </span>
-              ) : (
-                value.map((item) => {
-                  const option = options?.find((opt) => opt.value === item);
-                  return (
-                    <Badge key={item} variant="default" className="text-xs">
-                      {option?.label}
+              <div className="flex flex-wrap gap-1 flex-1">
+                {selected.length > 0 ? (
+                  selected.map((value) => (
+                    <Badge
+                      key={value}
+                      variant="secondary"
+                      className="mr-1 mb-1 flex items-center"
+                    >
+                      {getOptionLabel(value)}
                       <span
                         role="button"
                         tabIndex={0}
-                        className="ml-1 hover:bg-destructive transition-all hover:text-destructive-foreground rounded-full p-0.5"
-                        onKeyDown={(e) =>
-                          e.key === "Enter" && handleUnselect(item)
-                        }
-                        onClick={() => handleUnselect(item)}
+                        className="ml-1 cursor-pointer rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") handleUnselect(value);
+                        }}
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                        }}
+                        onClick={() => handleUnselect(value)}
                       >
-                        <X className="h-3 w-3" />
+                        <X className="h-3 w-3 text-muted-foreground hover:text-foreground" />
                       </span>
                     </Badge>
-                  );
-                })
-              )}
-            </div>
-            <hr className="border-l border-border bg-red-300 h-6 mx-0.5 my-auto" />
-            <span
-              role="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setOpen((prev) => !prev);
-              }}
-              tabIndex={0}
-              className={cn(
-                "p-1 mx-1.5 my-auto h-full outline-none",
-                "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                "hover:bg-accent/50 rounded-sm cursor-pointer"
-              )}
-            >
-              <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
-            </span>
-          </div>
-        </PopoverTrigger>
-        <PopoverContent className="w-full p-0" align="start">
-          <Command>
-            <CommandInput autoFocus={false} placeholder="Search items..." />
-            <CommandList>
-              <CommandEmpty className="p-0">
-                {isLoading ? (
-                  <div className="p-2">
-                    {Array.from({ length: 6 }).map((_, index) => (
-                      <Skeleton
-                        key={index}
-                        className="h-4 w-full mb-1 last:mb-0"
-                      />
-                    ))}
-                  </div>
+                  ))
                 ) : (
-                  <div className="text-center text-sm py-4 text-muted-foreground">
-                    No items found.
-                  </div>
+                  <span className="text-muted-foreground">{placeholder}</span>
                 )}
-              </CommandEmpty>
-              <CommandGroup>
-                {options?.map((option) => (
-                  <CommandItem
-                    key={option.value}
-                    value={option.value}
-                    onSelect={() => handleSelect(option.value)}
-                  >
-                    <Checkbox
-                      checked={value.includes(option.value)}
-                      onCheckedChange={() => handleSelect(option.value)}
-                      className="mr-2"
-                    />
-                    {option.label}
-                  </CommandItem>
-                ))}
-              </CommandGroup>
-            </CommandList>
-          </Command>
-        </PopoverContent>
-      </Popover>
-    </div>
-  );
-}
+              </div>
+              <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-[23rem] p-0" align="start">
+            <Command>
+              <CommandInput placeholder={searchPlaceholder} />
+              <CommandList>
+                <CommandEmpty>No results found.</CommandEmpty>
+                <CommandGroup>
+                  {options.map((option) => (
+                    <CommandItem
+                      key={option.value}
+                      value={option.label}
+                      onSelect={() => handleSelect(option.value)}
+                      className="flex items-center gap-2"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selected.includes(option.value)}
+                        readOnly
+                        className="h-4 w-4"
+                      />
+                      {option.label}
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              </CommandList>
+            </Command>
+          </PopoverContent>
+        </Popover>
+      </div>
+    );
+  }
+);
+
+MultiSelect.displayName = "MultiSelect";
+
+export default MultiSelect;

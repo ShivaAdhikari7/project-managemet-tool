@@ -1,6 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import { Project } from "@/components/Dashboard/components/types";
+import { Project } from "@/schema/project";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -14,23 +14,8 @@ export const formatDate = (dateString: string) => {
   });
 };
 
-export const getStatusColor = (status: Project["status"]) => {
-  switch (status) {
-    case "active":
-      return "bg-primary/10 text-primary border-primary/20";
-    case "completed":
-      return "bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800";
-    case "on-hold":
-      return "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800";
-    default:
-      return "bg-muted text-muted-foreground border-border";
-  }
-};
-
 export const getPriorityColor = (priority: Project["priority"]) => {
   switch (priority) {
-    case "critical":
-      return "bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800";
     case "high":
       return "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-900/20 dark:text-orange-400 dark:border-orange-800";
     case "medium":

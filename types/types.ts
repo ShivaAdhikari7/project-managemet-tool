@@ -1,9 +1,38 @@
+export type ProjectStatus =
+  | "not_started"
+  | "in_progress"
+  | "completed"
+  | "on_hold";
+export type ProjectHealth = "on_track" | "at_risk" | "off_track";
+export type Priority = "low" | "medium" | "high";
+export type CardActionType = "created" | "updated" | "moved" | "archived";
+export type CardStatus = "active" | "completed" | "archived";
+
 export interface TUser {
   id: string;
-  name: string;
-  email: string;
-  imageUrl: string;
+  name?: string;
+  email?: string;
+  imageUrl?: string;
   createdAt: number;
+}
+
+export interface Project {
+  id: string;
+  name: string;
+  description: string;
+  project_manager?: UserRef | null;
+  team_members: UserRef[];
+  start_date: string;
+  end_date?: string | null;
+  estimated_duration_days: number;
+  project_status: ProjectStatus;
+  project_health: ProjectHealth;
+  priority: Priority;
+  completion_percentage: number;
+  is_archived: boolean;
+  created_by: UserRef;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface Task {
@@ -35,15 +64,6 @@ export interface Column {
   tasks: Task[];
   color?: string;
 }
-export type ProjectStatus =
-  | "not_started"
-  | "in_progress"
-  | "completed"
-  | "on_hold";
-export type ProjectHealth = "on_track" | "at_risk" | "off_track";
-export type Priority = "low" | "medium" | "high";
-export type CardActionType = "created" | "updated" | "moved" | "archived";
-export type CardStatus = "active" | "completed" | "archived";
 
 export interface UserRef {
   id: number;
@@ -77,25 +97,6 @@ export interface UserProfile {
 export interface AllowedUser {
   allowed_user: string;
   created_at: string;
-}
-
-export interface Project {
-  id: string;
-  name: string;
-  description: string;
-  project_manager?: UserRef | null;
-  team_members: UserRef[];
-  start_date: string;
-  end_date?: string | null;
-  estimated_duration_days: number;
-  project_status: ProjectStatus;
-  project_health: ProjectHealth;
-  priority: Priority;
-  completion_percentage: number;
-  is_archived: boolean;
-  created_by: UserRef;
-  created_at: string;
-  updated_at: string;
 }
 
 export interface Board {
