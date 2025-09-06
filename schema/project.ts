@@ -2,7 +2,7 @@ import { z } from "zod";
 import { TUserSchema } from "./user";
 
 export const ProjectSchema = z.object({
-  id: z.string().min(1, { message: "Project ID is required." }),
+  id: z.string(),
   name: z
     .string()
     .min(3, { message: "Project name must be at least 3 characters long." }),

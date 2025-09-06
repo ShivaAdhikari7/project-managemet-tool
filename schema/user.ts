@@ -6,6 +6,8 @@ export const TUserSchema = z.object({
   email: z.string().email(),
   imageUrl: z.string().url().optional(),
   createdAt: z.number().int().nonnegative().optional(),
+  role: z.string(),
+  isActive: z.boolean(),
 });
 
 export type TUser = z.infer<typeof TUserSchema>;

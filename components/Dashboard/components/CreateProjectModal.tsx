@@ -78,9 +78,9 @@ export function CreateProjectModal({
 
   const userOptions = allUsers?.map((user) => ({
     value: user.id,
-    label: user.name,
-    email: user.email,
+    label: user.name ?? "",
   }));
+
   return (
     <Dialog open={open} onOpenChange={setIsOpen}>
       <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto">

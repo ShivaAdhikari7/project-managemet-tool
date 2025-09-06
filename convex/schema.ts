@@ -1,11 +1,21 @@
 import { defineSchema, defineTable } from "convex/server";
-
 import { v } from "convex/values";
-
 import { authTables } from "@convex-dev/auth/server";
 
-export default defineSchema({
+const schema = defineSchema({
   ...authTables,
+  users: defineTable({
+    name: v.optional(v.string()),
+    image: v.optional(v.string()),
+    email: v.optional(v.string()),
+    role: v.union(
+      v.literal("admin"),
+      v.literal("manager"),
+      v.literal("member")
+    ),
+    isActive: v.boolean(),
+  }).index("email", ["email"]),
+
   projects: defineTable({
     name: v.string(),
     description: v.string(),
@@ -20,3 +30,5 @@ export default defineSchema({
     progress: v.number(),
   }),
 });
+
+export default schema;

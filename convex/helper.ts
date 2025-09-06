@@ -1,17 +1,16 @@
+// helper.ts
 import { Doc } from "./_generated/dataModel";
-export type UserResponse = {
-  id: string;
-  name: string;
-  email: string;
-  imageUrl: string;
-  createdAt: number;
-};
-export function toUserResponse(user: Doc<"users">): UserResponse {
+
+export function toUserResponse(user: Doc<"users">) {
   return {
-    id: user._id.toString(),
-    name: user.name ?? "",
-    email: user.email ?? "",
-    imageUrl: user.image ?? "",
+    id: user._id,
     createdAt: user._creationTime,
+    name: user.name,
+    imageUrl: user.image,
+    email: user.email,
+    role: user.role,
+    isActive: user.isActive,
   };
 }
+
+export type UserResponse = ReturnType<typeof toUserResponse>;
