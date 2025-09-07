@@ -31,7 +31,7 @@ export const ProjectSchema = z.object({
   priority: z.enum(["low", "medium", "high"], {
     message: "Please select a valid priority.",
   }),
-  created_by: z.string(),
+  created_by: z.string().optional(),
   created_at: z.string().refine((val) => !isNaN(Date.parse(val)), {
     message: "Creation date must be a valid date.",
   }),
@@ -46,7 +46,7 @@ export const ProjectFormSchema = ProjectSchema.omit({
   progress: true,
   id: true,
 }).extend({
-  created_by: z.string().min(1, { message: "Creator ID is required." }),
+  created_by: z.string(),
   project_manager: z
     .array(z.string())
     .min(1, { message: "At least one project manager must be selected." }),

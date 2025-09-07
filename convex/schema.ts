@@ -28,6 +28,15 @@ const schema = defineSchema({
     created_by: v.string(),
     created_at: v.string(),
     progress: v.number(),
+    updated_by: v.optional(v.string()),
+  }),
+
+  columns: defineTable({
+    name: v.string(),
+    project_id: v.string(),
+    sort_order: v.number(),
+    created_by: v.string(),
+    updated_by: v.optional(v.string()),
   }),
 });
 

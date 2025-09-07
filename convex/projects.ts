@@ -97,3 +97,50 @@ export const getAllProjects = query({
     return projectDetails;
   },
 });
+
+export const deleteProject = mutation({
+  args: {
+    projectId: v.id("projects"),
+  },
+  handler: async (ctx, { projectId }) => {
+    const existingProject = await ctx.db.get(projectId);
+    if (!existingProject) {
+      throw new Error("Project not Found");
+    }
+
+    await ctx.db.delete(projectId);
+    return { sucss: true };
+  },
+});
+
+export const updateProject = mutation({
+  args: {
+    projectId: v.id("projects"),
+    name: v.optional(v.string()),
+    description: v.optional(v.string()),
+    project_manager: v.optional(v.array(v.string())),
+    team_members: v.optional(v.array(v.string())),
+    start_date: v.optional(v.string()),
+    end_date: v.optional(v.string()),
+    project_status: v.optional(v.string()),
+    priority: v.optional(v.string()),
+    updated_by: v.id("users"),
+    created_by: v.id("users"),
+  },
+  handler: async (ctx, args) => {
+    const existingProject = await ctx.db.get(args.projectId);
+    if (!existingProject) {
+      throw new Error("Project not Found");
+    }
+    const { projectId, ...rest } = args;
+    const params = {
+      ...existingProject,
+      ...rest,
+    };
+
+    await ctx.db.patch(projectId, params);
+    const updatedProject = await ctx.db.get(projectId);
+
+    return { sucess: true, updatedProject };
+  },
+});
