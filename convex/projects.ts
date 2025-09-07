@@ -20,14 +20,14 @@ export const addProject = mutation({
     const progress = 0;
 
     const endDate = args.end_date ?? "";
-    const projectId = await ctx.db.insert("projects", {
+    const addedProject = await ctx.db.insert("projects", {
       ...args,
       end_date: endDate,
       created_at,
       progress,
     });
 
-    return projectId;
+    return { success: true, addedProject };
   },
 });
 

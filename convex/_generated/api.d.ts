@@ -15,6 +15,7 @@ import type {
 } from "convex/server";
 import type * as allowedUsers from "../allowedUsers.js";
 import type * as auth from "../auth.js";
+import type * as columns from "../columns.js";
 import type * as config from "../config.js";
 import type * as helper from "../helper.js";
 import type * as http from "../http.js";
@@ -32,6 +33,7 @@ import type * as users from "../users.js";
 declare const fullApi: ApiFromModules<{
   allowedUsers: typeof allowedUsers;
   auth: typeof auth;
+  columns: typeof columns;
   config: typeof config;
   helper: typeof helper;
   http: typeof http;
