@@ -20,12 +20,14 @@ export const addProject = mutation({
     const progress = 0;
 
     const endDate = args.end_date ?? "";
-    const addedProject = await ctx.db.insert("projects", {
+    const addedProjectId = await ctx.db.insert("projects", {
       ...args,
       end_date: endDate,
       created_at,
       progress,
     });
+
+    const addedProject = await ctx.db.get(addedProjectId);
 
     return { success: true, addedProject };
   },
@@ -103,13 +105,32 @@ export const deleteProject = mutation({
     projectId: v.id("projects"),
   },
   handler: async (ctx, { projectId }) => {
-    const existingProject = await ctx.db.get(projectId);
-    if (!existingProject) {
-      throw new Error("Project not Found");
+    const project = await ctx.db.get(projectId);
+    if (!project) {
+      throw new Error("Project not found");
     }
 
+    const columns = await ctx.db
+      .query("columns")
+      .filter((q) => q.eq(q.field("project_id"), projectId))
+      .collect();
+
+    await Promise.all(
+      columns.map(async (column) => {
+        const tasks = await ctx.db
+          .query("tasks")
+          .filter((q) => q.eq(q.field("column_id"), column._id))
+          .collect();
+
+        await Promise.all(tasks.map((task) => ctx.db.delete(task._id)));
+
+        await ctx.db.delete(column._id);
+      })
+    );
+
     await ctx.db.delete(projectId);
-    return { sucss: true };
+
+    return { success: true };
   },
 });
 

@@ -101,19 +101,30 @@ export function CreateProjectModal({
   async function onSubmit(values: z.infer<typeof ProjectFormSchema>) {
     let updatedProject;
     const { created_by, ...rest } = values;
+
     if (isEdit && project && user) {
-      updatedProject = await updateProject({
-        projectId: project.id as Id<"projects">,
-        updated_by: user?.id as Id<"users">,
-        created_by: user.id as Id<"users">,
-        ...rest,
-      });
-      toast.success(
-        `${updatedProject?.updatedProject?.name} is updated successfuly`
-      );
+      try {
+        updatedProject = await updateProject({
+          projectId: project.id as Id<"projects">,
+          updated_by: user?.id as Id<"users">,
+          created_by: user.id as Id<"users">,
+          ...rest,
+        });
+        toast.success(
+          `${updatedProject?.updatedProject?.name} is updated successfuly`
+        );
+      } catch (err) {
+        toast.error("Unable to update the project");
+      }
     } else {
-      const addedProject = await addProject(values);
-      console.log(addedProject);
+      try {
+        const addedProject = await addProject(values);
+        toast.success(
+          `${addedProject?.addedProject?.name} is updated successfuly`
+        );
+      } catch (err) {
+        toast.error("Project cannot be created");
+      }
     }
 
     form.reset();

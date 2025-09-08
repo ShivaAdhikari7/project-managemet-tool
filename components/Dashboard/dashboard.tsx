@@ -18,7 +18,6 @@ export function Dashboard() {
 
   const allProjects = useQuery(api.projects.getAllProjects);
 
-  // Memoize filtered projects to prevent unnecessary recalculations
   const filteredProjects = useMemo(() => {
     if (!allProjects) return [];
 

@@ -5,11 +5,11 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { TaskCardDescription } from "./TaskCardDescription";
 import { useState } from "react";
+import { Task } from "@/schema/task";
+import { TUser } from "@/schema/user";
 
 const getPriorityColor = (priority: string) => {
   switch (priority) {
-    case "critical":
-      return "bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800";
     case "high":
       return "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-900/20 dark:text-orange-400 dark:border-orange-800";
     case "medium":
@@ -20,21 +20,6 @@ const getPriorityColor = (priority: string) => {
       return "bg-muted text-muted-foreground border-border";
   }
 };
-
-interface User {
-  name: string;
-  avatar?: string;
-}
-
-interface Task {
-  id: string;
-  title?: string;
-  priority: string;
-  name?: string;
-  description?: string;
-  createdAt?: string;
-  avatars: User[];
-}
 
 export default function TaskCard({ task }: { task: Task }) {
   const [open, setOpen] = useState(false);
@@ -69,17 +54,17 @@ export default function TaskCard({ task }: { task: Task }) {
       <div className="flex items-center justify-between text-xs text-muted-foreground border-t border-border pt-3">
         <div className="flex items-center gap-1">
           <Calendar className="h-3 w-3 text-primary" />
-          {task.createdAt}
+          {task.created_at}
         </div>
         <div className="flex -space-x-2">
-          {task.avatars.map((person: User, i: number) => (
+          {task?.assignee?.map((assignee: TUser, i: number) => (
             <Avatar
               key={i}
               className="h-7 w-7 border-2 border-background ring-2 ring-primary/20"
             >
-              <AvatarImage src={person.avatar ?? "/placeholder.svg"} />
+              <AvatarImage src={assignee.imageUrl ?? "/placeholder.svg"} />
               <AvatarFallback>
-                {person.name
+                {assignee.name
                   .split(" ")
                   .map((n: string) => n[0])
                   .join("")}

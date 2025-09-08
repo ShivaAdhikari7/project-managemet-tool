@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-import { TUser } from "@/types/types";
+import { TUser } from "@/schema/user";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Loader2, LogOut } from "lucide-react";
@@ -59,7 +59,7 @@ export function UserDetails({ user, signOut }: UserDetailsProps) {
               event.preventDefault();
               if (!loading) {
                 setIsLoading(true);
-                console.log("Signing out");
+
                 signOut();
 
                 setIsLoading(false);

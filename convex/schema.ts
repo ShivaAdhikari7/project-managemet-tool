@@ -38,6 +38,20 @@ const schema = defineSchema({
     created_by: v.string(),
     updated_by: v.optional(v.string()),
   }),
+
+  tasks: defineTable({
+    column_id: v.string(),
+    title: v.string(),
+    description: v.string(),
+    descriptionSummary: v.string(),
+    assignee: v.optional(v.array(v.string())),
+    end_date: v.optional(v.string()),
+    start_date: v.optional(v.string()),
+    priority: v.union(v.literal("low"), v.literal("medium"), v.literal("high")),
+    sort_order: v.number(),
+    created_by: v.string(),
+    updated_by: v.optional(v.string()),
+  }),
 });
 
 export default schema;

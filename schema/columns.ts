@@ -7,7 +7,7 @@ export const ColumnSchema = z.object({
   project_id: z.string(),
   sort_order: z.number(),
   created_at: z.string(),
-  user_id: z.string(),
+  created_by: z.string(),
 });
 
 export const ColumnFormSchema = ColumnSchema.omit({

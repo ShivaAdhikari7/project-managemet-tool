@@ -10,16 +10,18 @@ export const addColumn = mutation({
   handler: async (ctx, args) => {
     const columns = await ctx.db
       .query("columns")
-      .filter((q) => q.eq("project_id", args.project_id))
+      .filter((q) => q.eq(q.field("project_id"), args.project_id))
       .collect();
 
     const sort_order = columns.length;
 
-    await ctx.db.insert("columns", {
+    const addedColumId = await ctx.db.insert("columns", {
       ...args,
       sort_order,
     });
-    return { success: true };
+
+    const addedColumn = await ctx.db.get(addedColumId);
+    return { success: true, addedColumn };
   },
 });
 
@@ -30,14 +32,14 @@ export const getAllColumns = query({
   handler: async (ctx, args) => {
     const allColumns = await ctx.db
       .query("columns")
-      .filter((q) => q.eq("project_id", args.project_id))
+      .filter((q) => q.eq(q.field("project_id"), args.project_id))
       .collect();
 
     return allColumns;
   },
 });
 
-export const deleteProject = mutation({
+export const deleteColumn = mutation({
   args: {
     columnId: v.id("columns"),
   },
@@ -47,12 +49,21 @@ export const deleteProject = mutation({
       throw new Error("Project not Found");
     }
 
+    const tasks = await ctx.db
+      .query("tasks")
+      .filter((q) => q.eq(q.field("column_id"), columnId))
+      .collect();
+
+    for (const task of tasks) {
+      await ctx.db.delete(task._id);
+    }
+
     await ctx.db.delete(columnId);
-    return { sucss: true };
+    return { success: true };
   },
 });
 
-export const updateProject = mutation({
+export const updateColumn = mutation({
   args: {
     columnId: v.id("columns"),
     name: v.string(),

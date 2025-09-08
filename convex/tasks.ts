@@ -1,0 +1,126 @@
+import { mutation, query } from "./_generated/server";
+import { v } from "convex/values";
+
+import { Id } from "./_generated/dataModel";
+import { toUserResponse } from "./helper";
+
+export const addTask = mutation({
+  args: {
+    title: v.string(),
+    description: v.string(),
+    assignee: v.optional(v.array(v.string())),
+    column_id: v.string(),
+    start_date: v.optional(v.string()),
+    end_date: v.optional(v.string()),
+    created_by: v.string(),
+    priority: v.union(v.literal("low"), v.literal("medium"), v.literal("high")),
+    descriptionSummary: v.string(),
+    sort_order: v.number(),
+  },
+  handler: async (ctx, args) => {
+    const columnData = await ctx.db
+      .query("columns")
+      .filter((q) => q.eq(q.field("_id"), args.column_id))
+      .collect();
+
+    const addedTaskId = await ctx.db.insert("tasks", {
+      ...args,
+      sort_order: columnData.length,
+    });
+
+    const addedTask = await ctx.db.get(addedTaskId);
+
+    return { success: true, addedTask };
+  },
+});
+
+export const getAllColumnsTask = query({
+  args: {
+    column_id: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const allTasks = await ctx.db
+      .query("tasks")
+      .filter((q) => q.eq(q.field("column_id"), args.column_id))
+      .collect();
+
+    const tasksWithAssignees = await Promise.all(
+      allTasks.map(async (task) => {
+        const populatedAssignees = await Promise.all(
+          (task.assignee ?? []).map(async (userId) => {
+            try {
+              const assignee = await ctx.db.get(userId as Id<"users">);
+              return assignee ? toUserResponse(assignee) : null;
+            } catch (err) {
+              console.warn(`Failed to fetch user with Id ${userId}`, err);
+              return null;
+            }
+          })
+        );
+
+        return {
+          id: task._id.toString(),
+          column_id: task.column_id,
+          title: task.title,
+          description: task.description,
+          descriptionSummary: task.descriptionSummary,
+          assignee: populatedAssignees,
+          priority: task.priority,
+          start_date: task.start_date ?? null,
+          end_date: task.end_date ?? null,
+          sort_order: task.sort_order,
+          created_at: task._creationTime.toString() ?? null,
+          created_by: task.created_by ?? null,
+        };
+      })
+    );
+
+    return tasksWithAssignees;
+  },
+});
+
+export const updateTask = mutation({
+  args: {
+    taskId: v.id("tasks"),
+    title: v.string(),
+    descriptionSummary: v.string(),
+    description: v.string(),
+    assignee: v.optional(v.array(v.string())),
+    column_id: v.id("columns"),
+    sort_order: v.number(),
+    created_by: v.id("users"),
+    priority: v.union(v.literal("low"), v.literal("medium"), v.literal("high")),
+    updated_by: v.id("users"),
+  },
+  handler: async (ctx, args) => {
+    const existingTask = await ctx.db.get(args.taskId as Id<"tasks">);
+    if (!existingTask) {
+      throw new Error("Task data not found");
+    }
+
+    const { taskId, ...rest } = args;
+
+    await ctx.db.patch(taskId, {
+      ...rest,
+    });
+
+    const updatedTask = ctx.db.get(taskId);
+
+    return { success: true, updatedTask };
+  },
+});
+
+export const deleteTask = mutation({
+  args: {
+    taskId: v.id("tasks"),
+  },
+  handler: async (ctx, args) => {
+    const taskData = await ctx.db.get(args.taskId);
+    if (!taskData) {
+      throw new Error("No task data found");
+    }
+
+    await ctx.db.delete(args.taskId);
+    return { success: true };
+  },
+});
