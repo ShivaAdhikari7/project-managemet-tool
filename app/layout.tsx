@@ -5,10 +5,8 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import ConvexClientProvider from "@/components/providers/convex-client-provider";
 import { ConvexAuthNextjsServerProvider } from "@convex-dev/auth/nextjs/server";
-import { Navigation } from "@/components/shared/Navigation/navigation";
+import { Navigation } from "@/components/shared/navigation/Navigation";
 import { Toaster } from "@/components/ui/sonner";
-
-// import { Footer } from "@/components/shared/footer";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -56,12 +54,6 @@ export default function RootLayout({
 
                 {children}
                 <Toaster />
-
-                {/* <div className="w-full border-t mt-auto">
-                  <div className="container mx-auto">
-                    <Footer />
-                  </div>
-                </div> */}
               </div>
             </ConvexClientProvider>
           </ConvexAuthNextjsServerProvider>

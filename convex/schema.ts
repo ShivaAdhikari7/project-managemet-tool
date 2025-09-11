@@ -51,7 +51,7 @@ const schema = defineSchema({
     sort_order: v.number(),
     created_by: v.string(),
     updated_by: v.optional(v.string()),
-    attachments: v.optional(v.array(v.string())),
+    attachments: v.optional(v.array(v.id("_storage"))),
   }),
 });
 

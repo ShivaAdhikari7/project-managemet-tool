@@ -26,6 +26,7 @@ const getPriorityColor = (priority: string) => {
 };
 
 export default function SortableTask({ task }: { task: Task }) {
+  console.log("Tasks", task);
   const {
     attributes,
     listeners,
@@ -55,7 +56,11 @@ export default function SortableTask({ task }: { task: Task }) {
 
   return (
     <>
-      <TaskDescriptionSheet open={open} setIsOpen={setIsOpen} tasks={task} />
+      <TaskDescriptionSheet
+        open={open}
+        setIsOpen={setIsOpen}
+        tasks={task as Task}
+      />
 
       <div
         ref={setNodeRef}

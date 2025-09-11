@@ -1,8 +1,8 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { useMutation, useQuery } from "convex/react";
 import { toast } from "sonner";
+import { useImageUpload } from "@/hooks/useImageUpload";
 
 import { api } from "@/convex/_generated/api";
 import { TaskFormSchema, type TaskFormData } from "@/schema/task";
@@ -15,25 +15,14 @@ import {
 } from "@/components/ui/dialog";
 
 import { Button } from "@/components/ui/button";
-import {
-  Form,
-  FormField,
-  FormMessage,
-  FormItem,
-  FormLabel,
-  FormControl,
-} from "@/components/ui/form";
+import { Form } from "@/components/ui/form";
 
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import MultiSelect from "@/components/shared/multi-select";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { FormInput } from "@/components/shared/form/FormInput";
+import { FormTextarea } from "@/components/shared/form/FormTextarea";
+import { FormSelect } from "@/components/shared/form/FormSelect";
+import { FormMultiSelect } from "@/components/shared/form/FormMultiSelect";
+import { FormDatePicker } from "@/components/shared/form/FormDatePicker";
+import { FormFileUpload } from "@/components/shared/form/FormFileUpload";
 
 interface AddTaskModalProps {
   column_id: string;
@@ -49,12 +38,19 @@ export function AddTaskModal({
   const addTask = useMutation(api.tasks.addTask);
   const currentUser = useQuery(api.users.getCurrentUser);
   const allUsers = useQuery(api.users.getAllUsers);
+  const { uploadImages } = useImageUpload();
 
   const userOptions =
     allUsers?.map((user) => ({
       value: user.id,
-      label: user.name ?? "Unnamed User",
+      label: user.name ?? "",
     })) ?? [];
+
+  const priorityOptions = [
+    { value: "low", label: "Low" },
+    { value: "medium", label: "Medium" },
+    { value: "high", label: "High" },
+  ];
 
   const form = useForm<TaskFormData>({
     resolver: zodResolver(TaskFormSchema),
@@ -73,7 +69,10 @@ export function AddTaskModal({
   async function onSubmit(values: TaskFormData) {
     try {
       const validatedData = TaskFormSchema.parse(values);
-      console.log(values);
+
+      const attachmentIds = validatedData.attachments?.length
+        ? await uploadImages(validatedData.attachments)
+        : [];
 
       const payload = {
         title: validatedData.title.trim(),
@@ -86,19 +85,21 @@ export function AddTaskModal({
         start_date: validatedData.start_date || "",
         priority: validatedData.priority,
         sort_order: 0,
+        attachments: attachmentIds,
       };
 
       const result = await addTask(payload);
 
       if (result?.success && result.addedTask) {
         toast.success(`Task "${result.addedTask.title}" created successfully`);
-        // form.reset();
-        // setIsOpen(false);
+        form.reset();
+        setIsOpen(false);
       } else {
         throw new Error("No result returned from addTask");
       }
     } catch (err) {
-      console.log(err);
+      console.error(err);
+      toast.error("Failed to create task");
     }
   }
 
@@ -111,148 +112,70 @@ export function AddTaskModal({
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField
+              <FormInput
                 control={form.control}
                 name="title"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Task Title *</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Enter task title" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
+                label="Task Title"
+                placeholder="Enter task title"
+                required
               />
 
-              <FormField
+              <FormSelect
                 control={form.control}
                 name="priority"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Priority *</FormLabel>
-                    <FormControl>
-                      <Select
-                        value={field.value}
-                        onValueChange={field.onChange}
-                      >
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Select priority" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="low">Low</SelectItem>
-                          <SelectItem value="medium">Medium</SelectItem>
-                          <SelectItem value="high">High</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
+                label="Priority"
+                placeholder="Select priority"
+                options={priorityOptions}
+                required
               />
 
-              <FormField
+              <FormDatePicker
                 control={form.control}
                 name="start_date"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Start Date</FormLabel>
-                    <FormControl>
-                      <Input {...field} type="date" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
+                label="Start Date"
+                placeholder="Select start date"
               />
 
-              <FormField
+              <FormDatePicker
                 control={form.control}
                 name="end_date"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>End Date</FormLabel>
-                    <FormControl>
-                      <Input {...field} type="date" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
+                label="End Date"
+                placeholder="Select end date"
               />
             </div>
-            <FormField
-              control={form.control}
-              name="attachments"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Attachments</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="file"
-                      multiple
-                      onChange={(e) => {
-                        const files = e.target.files
-                          ? Array.from(e.target.files)
-                          : [];
-                        field.onChange(files);
-                      }}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
 
-            <FormField
+            <FormMultiSelect
               control={form.control}
               name="assignee"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Assign To</FormLabel>
-                  <FormControl>
-                    <MultiSelect
-                      options={userOptions}
-                      selected={field.value || []}
-                      onChange={field.onChange}
-                      placeholder="Select team members"
-                      searchPlaceholder="Search users..."
-                      className="w-full"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+              label="Assign To"
+              placeholder="Select team members"
+              searchPlaceholder="Search users..."
+              options={userOptions}
             />
 
-            <FormField
+            <FormInput
               control={form.control}
               name="descriptionSummary"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Summary *</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Quick summary of the task" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+              label="Summary"
+              placeholder="Quick summary of the task"
+              required
             />
 
-            <FormField
+            <FormTextarea
               control={form.control}
               name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Detailed Description *</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      className="h-32 resize-none"
-                      placeholder="Enter detailed task description"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+              label="Detailed Description"
+              placeholder="Enter detailed task description"
+              rows={4}
+              required
+            />
+            <FormFileUpload
+              control={form.control}
+              name="attachments"
+              label="Attachments (Images Only)"
+              accept="image/jpeg,image/png,image/jpg,image/svg+xml"
+              multiple
+              dragDrop
             />
 
             <div className="flex gap-4">

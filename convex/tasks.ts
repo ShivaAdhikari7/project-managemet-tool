@@ -16,6 +16,7 @@ export const addTask = mutation({
     priority: v.union(v.literal("low"), v.literal("medium"), v.literal("high")),
     descriptionSummary: v.string(),
     sort_order: v.number(),
+    attachments: v.optional(v.array(v.id("_storage"))),
   },
   handler: async (ctx, args) => {
     const columnData = await ctx.db
@@ -58,6 +59,21 @@ export const getAllColumnsTask = query({
           })
         );
 
+        const attachmentUrls = await Promise.all(
+          task.attachments ??
+            [].map(async (storageId) => {
+              try {
+                const url = await ctx.storage.getUrl(
+                  storageId as Id<"_storage">
+                );
+                return { id: storageId, url };
+              } catch (err) {
+                console.warn(`Failed to fetch attachment ${storageId}`, err);
+                return null;
+              }
+            })
+        );
+
         return {
           id: task._id.toString(),
           column_id: task.column_id,
@@ -71,9 +87,12 @@ export const getAllColumnsTask = query({
           sort_order: task.sort_order,
           created_at: task._creationTime.toString() ?? null,
           created_by: task.created_by ?? null,
+          attachments: attachmentUrls.filter(Boolean),
         };
       })
     );
+
+    console.log(tasksWithAssignees);
 
     return tasksWithAssignees;
   },
@@ -91,7 +110,7 @@ export const updateTask = mutation({
     created_by: v.id("users"),
     priority: v.union(v.literal("low"), v.literal("medium"), v.literal("high")),
     updated_by: v.id("users"),
-    attachments: v.optional(v.array(v.string())),
+    attachments: v.optional(v.array(v.id("_storage"))),
   },
   handler: async (ctx, args) => {
     const existingTask = await ctx.db.get(args.taskId as Id<"tasks">);

@@ -19,6 +19,8 @@ export const myQueryFunction = query({
 
   // Function implementation.
   handler: async (ctx, args) => {
+    // Read the database as many times as you need here.
+    // See https://docs.convex.dev/database/reading-data.
     const documents = await ctx.db.query("tablename").collect();
 
     // Arguments passed from the client are properties of the args object.

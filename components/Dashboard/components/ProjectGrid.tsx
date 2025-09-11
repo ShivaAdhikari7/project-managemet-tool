@@ -1,8 +1,8 @@
 import { useState, useCallback, useMemo } from "react";
 import { Project } from "@/schema/project";
 import { ProjectCard } from "./ProjectCard";
-import { CreateProjectModal } from "./CreateProjectModal";
-import { DeleteProjectModal } from "./deleteProjectModal";
+import { CreateProjectModal } from "./AddProjectModal";
+import { DeleteProjectModal } from "./DeleteProjectModal";
 
 interface ProjectGridProps {
   projects: Project[];

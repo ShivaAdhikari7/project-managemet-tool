@@ -1,11 +1,11 @@
 import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { ColumnFormSchema } from "@/schema/columns";
-import { useMutation } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { z } from "zod";
 import { toast } from "sonner";
 
 import { api } from "@/convex/_generated/api";
-import { useQuery } from "convex/react";
 
 import {
   Dialog,
@@ -15,18 +15,9 @@ import {
 } from "@/components/ui/dialog";
 
 import { Button } from "@/components/ui/button";
+import { Form } from "@/components/ui/form";
 
-import {
-  Form,
-  FormField,
-  FormMessage,
-  FormItem,
-  FormLabel,
-  FormControl,
-} from "@/components/ui/form";
-
-import { Input } from "@/components/ui/input";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { FormInput } from "@/components/shared/form/FormInput";
 
 interface AddColumnDialogProps {
   project_id: string;
@@ -63,57 +54,47 @@ export function AddColumnModal({
 
       if (result?.success && result.addedColumn) {
         toast.success(
-          `${result.addedColumn.name} Column is added successfully`
+          `Column "${result.addedColumn.name}" created successfully`
         );
-        form.reset({
-          project_id: "",
-          created_by: "",
-          name: "",
-        });
+        form.reset();
         setIsOpen(false);
       } else {
-        throw new Error("Failed to add column - no result returned");
+        throw new Error("No result returned from addColumn");
       }
     } catch (err) {
-      console.error("Error adding column:", err);
-      toast.error("Something went wrong. Unable to create column");
+      console.error(err);
+      toast.error("Failed to create column");
     }
   }
 
   return (
-    <>
-      <Dialog open={open} onOpenChange={setIsOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="mb-4 text-2xl">Add New Column</DialogTitle>
-          </DialogHeader>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)}>
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-lg">Column Name</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Enter column name" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+    <Dialog open={open} onOpenChange={setIsOpen}>
+      <DialogContent className="sm:max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle className="mb-4 text-2xl">Add New Column</DialogTitle>
+        </DialogHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+            <FormInput
+              control={form.control}
+              name="name"
+              label="Column Name"
+              placeholder="Enter column name"
+              required
+            />
+
+            <div className="flex gap-4">
               <Button
                 variant="primary"
-                className="mt-6"
                 type="submit"
                 disabled={form.formState.isSubmitting}
               >
-                {form.formState.isSubmitting ? "Adding..." : "Submit"}
+                {form.formState.isSubmitting ? "Creating..." : "Create Column"}
               </Button>
-            </form>
-          </Form>
-        </DialogContent>
-      </Dialog>
-    </>
+            </div>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -166,10 +166,8 @@ export default function DroppableColumn({
           isOver ? "ring-2 ring-blue-400 bg-blue-50/50 dark:bg-blue-900/20" : ""
         } ${isColumnDragging ? "rotate-3 shadow-xl" : ""}`}
       >
-        {/* Column Header */}
         <div className="p-4 flex justify-between items-center border-b border-border/50 rounded-t-xl bg-card/80">
           <div className="flex items-center gap-2 flex-1">
-            {/* Drag handle for column */}
             <button
               {...columnAttributes}
               {...columnListeners}
@@ -250,7 +248,6 @@ export default function DroppableColumn({
           )}
         </div>
 
-        {/* Tasks Area */}
         <div className="flex-1 overflow-hidden">
           <SortableContext
             items={columns.tasks.map((task) => task.id)}
@@ -261,25 +258,11 @@ export default function DroppableColumn({
                 {columns.tasks?.map((task) => (
                   <SortableTask key={task.id} task={task as Task} />
                 ))}
-
-                {/* Drop zone when column is empty */}
-                {columns.tasks.length === 0 && (
-                  <div
-                    className={`h-32 rounded-lg border-2 border-dashed transition-colors flex items-center justify-center text-muted-foreground text-sm ${
-                      isOver
-                        ? "border-blue-400 bg-blue-50/50 dark:bg-blue-900/20"
-                        : "border-muted"
-                    }`}
-                  >
-                    Drop tasks here
-                  </div>
-                )}
               </div>
             </ScrollArea>
           </SortableContext>
         </div>
 
-        {/* Add Task Button */}
         <div className="p-3 border-t border-border cursor-pointer hover:text-primary hover:bg-primary/10 rounded">
           <Button
             onClick={onAddTaskHandler}

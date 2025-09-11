@@ -1,19 +1,18 @@
 "use client";
 
-import { useState } from "react";
 import { useQuery } from "convex/react";
 
 import { useAuthActions } from "@convex-dev/auth/react";
 
 import { api } from "@/convex/_generated/api";
-import { ToggleTheme } from "../toggle-theme";
+import { ToggleTheme } from "../ToggleTheme";
 
 import Image from "next/image";
 import Link from "next/link";
 
-import { UserDetails } from "./user-details";
+import { UserDetails } from "./UserDetails";
 
-import { TUser } from "@/types/types";
+import { TUser } from "@/schema/user";
 export function Navigation() {
   const user = useQuery(api.users.getCurrentUser);
 
