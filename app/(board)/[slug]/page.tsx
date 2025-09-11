@@ -273,7 +273,7 @@ const BoardPage = () => {
       });
     } catch (error) {
       console.error("Failed to move task:", error);
-      // Revert the optimistic update
+
       setColumns(allColumns as ColumnWithTasks[]);
     }
   };

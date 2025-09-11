@@ -256,7 +256,11 @@ export default function DroppableColumn({
             <ScrollArea className="h-full">
               <div className="p-4 space-y-3">
                 {columns.tasks?.map((task) => (
-                  <SortableTask key={task.id} task={task as Task} />
+                  <SortableTask
+                    key={task.id}
+                    task={task as Task}
+                    projectId={columns.project_id}
+                  />
                 ))}
               </div>
             </ScrollArea>

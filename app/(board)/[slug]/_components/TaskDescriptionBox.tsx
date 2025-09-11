@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Edit } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { api } from "@/convex/_generated/api";
+import { useMutation } from "convex/react";
 
 import remarkBreaks from "remark-breaks";
 
@@ -18,14 +20,19 @@ export function TaskDescriptionBox({
   const [editing, setEditing] = useState(false);
   const [tempValue, setTempValue] = useState(value);
 
+  const updateTask = useMutation(api.tasks.updateTask);
+
   const handleSave = () => {
     if (tempValue.trim() !== value) onChange(tempValue.trim());
     setEditing(false);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) handleSave();
-    else if (e.key === "Escape") {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSave();
+      (e.target as HTMLTextAreaElement).blur();
+    } else if (e.key === "Escape") {
       setTempValue(value);
       setEditing(false);
     }

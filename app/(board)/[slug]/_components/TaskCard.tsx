@@ -11,6 +11,7 @@ import { TUser } from "@/schema/user";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { ColumnWithTasks } from "@/schema/columns";
+import { Id } from "@/convex/_generated/dataModel";
 
 const getPriorityColor = (priority: string) => {
   switch (priority) {
@@ -25,8 +26,13 @@ const getPriorityColor = (priority: string) => {
   }
 };
 
-export default function SortableTask({ task }: { task: Task }) {
-  console.log("Tasks", task);
+export default function SortableTask({
+  task,
+  projectId,
+}: {
+  task: Task;
+  projectId?: string;
+}) {
   const {
     attributes,
     listeners,
@@ -59,7 +65,8 @@ export default function SortableTask({ task }: { task: Task }) {
       <TaskDescriptionSheet
         open={open}
         setIsOpen={setIsOpen}
-        tasks={task as Task}
+        task={task as Task}
+        projectId={projectId as Id<"projects">}
       />
 
       <div
