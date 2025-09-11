@@ -66,12 +66,14 @@ export function AddTaskModal({
       start_date: "",
       priority: "high",
       descriptionSummary: "",
+      attachments: [],
     },
   });
 
   async function onSubmit(values: TaskFormData) {
     try {
       const validatedData = TaskFormSchema.parse(values);
+      console.log(values);
 
       const payload = {
         title: validatedData.title.trim(),
@@ -90,8 +92,8 @@ export function AddTaskModal({
 
       if (result?.success && result.addedTask) {
         toast.success(`Task "${result.addedTask.title}" created successfully`);
-        form.reset();
-        setIsOpen(false);
+        // form.reset();
+        // setIsOpen(false);
       } else {
         throw new Error("No result returned from addTask");
       }
@@ -177,8 +179,29 @@ export function AddTaskModal({
                 )}
               />
             </div>
+            <FormField
+              control={form.control}
+              name="attachments"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Attachments</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="file"
+                      multiple
+                      onChange={(e) => {
+                        const files = e.target.files
+                          ? Array.from(e.target.files)
+                          : [];
+                        field.onChange(files);
+                      }}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-            {/* Assignee */}
             <FormField
               control={form.control}
               name="assignee"

@@ -1,5 +1,7 @@
+import { Id } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
+import { toUserResponse } from "./helper";
 
 export const addColumn = mutation({
   args: {
@@ -36,6 +38,68 @@ export const getAllColumns = query({
       .collect();
 
     return allColumns;
+  },
+});
+
+export const getAllColumnsWithTasks = query({
+  args: {
+    project_id: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const allColumns = await ctx.db
+      .query("columns")
+      .filter((q) => q.eq(q.field("project_id"), args.project_id))
+      .collect();
+
+    const columnsWithTasks = await Promise.all(
+      allColumns.map(async (column) => {
+        const allTasks = await ctx.db
+          .query("tasks")
+          .filter((q) => q.eq(q.field("column_id"), column._id))
+          .collect();
+
+        const tasksWithAssignees = await Promise.all(
+          allTasks.map(async (task) => {
+            const populatedAssignees = await Promise.all(
+              (task.assignee ?? []).map(async (userId) => {
+                try {
+                  const assignee = await ctx.db.get(userId as Id<"users">);
+                  return assignee ? toUserResponse(assignee) : null;
+                } catch (err) {
+                  console.warn(`Failed to fetch user with Id ${userId}`, err);
+                  return null;
+                }
+              })
+            );
+
+            return {
+              id: task._id.toString(),
+              column_id: task.column_id,
+              title: task.title,
+              description: task.description,
+              descriptionSummary: task.descriptionSummary,
+              assignee: populatedAssignees.filter(Boolean),
+              priority: task.priority,
+              start_date: task.start_date ?? null,
+              end_date: task.end_date ?? null,
+              sort_order: task.sort_order,
+              created_at: task._creationTime.toString() ?? null,
+              created_by: task.created_by ?? null,
+            };
+          })
+        );
+        const { _id, ...rest } = column;
+
+        return {
+          ...rest,
+          created_at: column._creationTime.toString(),
+          id: column._id.toString(),
+          tasks: tasksWithAssignees,
+        };
+      })
+    );
+
+    return columnsWithTasks;
   },
 });
 

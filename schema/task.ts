@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { TUserSchema } from "./user";
 
+const imageTypes = ["image/jpeg", "image/png", "image/jpg", "image/svg+xml"];
 export const TaskSchema = z.object({
   id: z.string(),
   column_id: z.string(),
@@ -16,6 +17,7 @@ export const TaskSchema = z.object({
   created_at: z.string().optional(),
   created_by: z.string().optional(),
   descriptionSummary: z.string().min(1, { message: "Summary is required" }),
+  attachments: z.any().optional(),
 });
 
 export const TaskFormSchema = z
@@ -29,6 +31,13 @@ export const TaskFormSchema = z
     }),
     start_date: z.string().optional(),
     end_date: z.string().optional(),
+    attachments: z
+      .array(
+        z.instanceof(File).refine((file) => imageTypes.includes(file.type), {
+          message: "Only .jpg, .jpeg, .png, or .svg files are allowed",
+        })
+      )
+      .optional(),
   })
   .refine(
     (data) => {

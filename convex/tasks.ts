@@ -91,6 +91,7 @@ export const updateTask = mutation({
     created_by: v.id("users"),
     priority: v.union(v.literal("low"), v.literal("medium"), v.literal("high")),
     updated_by: v.id("users"),
+    attachments: v.optional(v.array(v.string())),
   },
   handler: async (ctx, args) => {
     const existingTask = await ctx.db.get(args.taskId as Id<"tasks">);
@@ -122,5 +123,24 @@ export const deleteTask = mutation({
 
     await ctx.db.delete(args.taskId);
     return { success: true };
+  },
+});
+
+export const moveTask = mutation({
+  args: {
+    taskId: v.string(),
+    newColumnId: v.string(),
+    newOrder: v.number(),
+  },
+  handler: async (ctx, args) => {
+    const task = await ctx.db.get(args.taskId as Id<"tasks">);
+    if (!task) {
+      throw new Error("Task not found");
+    }
+
+    await ctx.db.patch(args.taskId as Id<"tasks">, {
+      column_id: args.newColumnId,
+      sort_order: args.newOrder,
+    });
   },
 });

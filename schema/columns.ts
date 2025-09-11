@@ -16,6 +16,7 @@ export const ColumnFormSchema = ColumnSchema.omit({
   created_at: true,
 });
 export type Column = z.infer<typeof ColumnSchema>;
+
 export type ColumnWithTasks = Column & {
   tasks: Task[];
 };
