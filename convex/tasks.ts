@@ -160,3 +160,22 @@ export const moveTask = mutation({
     });
   },
 });
+
+export const updateTaskAttachments = mutation({
+  args: {
+    taskId: v.string(),
+    attachments: v.array(v.string()),
+  },
+  handler: async (ctx, { taskId, attachments }) => {
+    const task = await ctx.db.get(taskId as Id<"tasks">);
+    if (!task) {
+      throw new Error("Task not found");
+    }
+
+    await ctx.db.patch(taskId as Id<"tasks">, {
+      attachments: attachments as Id<"_storage">[],
+    });
+
+    return { success: true };
+  },
+});

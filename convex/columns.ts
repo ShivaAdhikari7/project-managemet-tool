@@ -72,17 +72,6 @@ export const getAllColumnsWithTasks = query({
               })
             );
 
-            // const attachmentUrls = await Promise.all(
-            //   (task.attachments ?? []).map(async (storageId) => {
-            //     try {
-            //       return await ctx.storage.getUrl(storageId as Id<"_storage">);
-            //     } catch (err) {
-            //       console.warn(`Failed to fetch attachment ${storageId}`, err);
-            //       return null;
-            //     }
-            //   })
-            // );
-
             return {
               id: task._id.toString(),
               column_id: task.column_id,

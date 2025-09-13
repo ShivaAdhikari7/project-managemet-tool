@@ -214,7 +214,12 @@ export function TaskDescriptionSheet({
 
                   <div className="flex flex-col gap-10">
                     <TaskDescriptionBox task={task} />
-                    <TaskAttachments />
+                    <div className="space-y-6">
+                      <TaskAttachments
+                        taskId={task.id}
+                        attachments={task.attachments || []}
+                      />
+                    </div>
                     <TaskComments task={task} />
                   </div>
                 </div>
