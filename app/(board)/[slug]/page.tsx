@@ -25,7 +25,7 @@ import {
   arrayMove,
 } from "@dnd-kit/sortable";
 import { Task } from "@/schema/task";
-import { ColumnWithTasks } from "@/schema/columns";
+import { Column, ColumnWithTasks } from "@/schema/columns";
 import SortableTask from "./_components/TaskCard";
 
 const BoardPage = () => {
@@ -305,6 +305,7 @@ const BoardPage = () => {
                   name={item.name}
                   columns={item as ColumnWithTasks}
                   userId={user?.id}
+                  allColumns={columns as Column[]}
                 />
               ))}
             </SortableContext>

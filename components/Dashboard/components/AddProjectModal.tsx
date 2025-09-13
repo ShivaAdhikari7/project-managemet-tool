@@ -220,6 +220,7 @@ export function CreateProjectModal({
             />
 
             <FormTextarea
+              className="min-h-[10rem]"
               control={form.control}
               name="description"
               label="Project Description"

@@ -5,10 +5,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Project } from "@/schema/project";
 import { getPriorityColor, formatDate } from "@/lib/utils";
-import { ProgressBar } from "@/components/shared/ProgressBar";
 import { TeamAvatars } from "@/components/shared/TeamAvatars";
 import { TUser } from "@/schema/user";
-import { memo, useCallback } from "react";
+import { memo, useCallback, useState } from "react";
+import Loading from "@/app/loading";
 
 interface ProjectCardProps {
   project: Project;
@@ -23,6 +23,8 @@ export const ProjectCard = memo(
       ...project.project_manager,
       ...project.team_members,
     ];
+
+    const [isLoading, setIsLoading] = useState(false);
 
     const handleEditClick = useCallback(
       (event: React.MouseEvent) => {
@@ -41,16 +43,21 @@ export const ProjectCard = memo(
     );
 
     const handleCardClick = useCallback(() => {
+      setIsLoading(true);
       router.push(`/${project.id}`);
+      setIsLoading(false);
     }, [router, project.id]);
 
+    if (isLoading) {
+      return <Loading />;
+    }
     return (
       <Card
         className="group relative cursor-pointer bg-card border-border hover:shadow-2xl hover:shadow-primary/10 transition-all duration-300 hover:-translate-y-2 rounded-2xl overflow-hidden"
         onClick={handleCardClick}
       >
-        <CardHeader className="pb-4 space-y-4">
-          <div className="flex items-start justify-between gap-3">
+        <CardHeader className=" space-y-1">
+          <div className="flex items-start justify-between ">
             <CardTitle className="text-xl font-bold text-card-foreground text-balance leading-tight transition-colors duration-200">
               {project.name}
             </CardTitle>
@@ -65,10 +72,6 @@ export const ProjectCard = memo(
               )}
             </div>
           </div>
-
-          {project.progress !== undefined && (
-            <ProgressBar progress={project.progress} />
-          )}
         </CardHeader>
 
         <CardContent className="space-y-6">

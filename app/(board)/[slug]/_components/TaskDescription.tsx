@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { Trash2, Edit } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Edit } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
+import { ScrollArea } from "@/components/ui/scroll-area"; // Fixed import
 
 import {
   Sheet,
@@ -12,142 +12,228 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from "@/components/ui/select";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@radix-ui/react-popover";
-import { Calendar as CalendarComponent } from "@/components/ui/calendar";
+
 import { api } from "@/convex/_generated/api";
 import { useMutation, useQuery } from "convex/react";
 
 import { TaskDescriptionBox } from "./TaskDescriptionBox";
-import { Task } from "@/schema/task";
-import { ColumnWithTasks } from "@/schema/columns";
-
-const mockColumns = [
-  { id: "1", title: "Todo" },
-  { id: "2", title: "In Progress" },
-  { id: "3", title: "Done" },
-];
-
-function formatDate(date: string) {
-  return new Date(date).toLocaleDateString();
-}
+import { Task, TaskUpdateData, TaskUpdateSchema } from "@/schema/task";
+import { Column } from "@/schema/columns";
+import { Id } from "@/convex/_generated/dataModel";
+import { toast } from "sonner";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Form } from "@/components/ui/form";
+import { FormSelect } from "@/components/shared/form/FormSelect";
+import { FormDatePicker } from "@/components/shared/form/FormDatePicker";
+import { FormMultiSelect } from "@/components/shared/form/FormMultiSelect";
+import { DeleteTaskModal } from "./tasks/DeleteTaskModal";
+import { TaskComments } from "./comments/TaskComments";
 
 export function TaskDescriptionSheet({
   open,
   setIsOpen,
   task,
-  projectId,
+  allColumns,
 }: {
   open: boolean;
   setIsOpen: (open: boolean) => void;
   task: Task;
-  projectId: string;
+  allColumns?: Column[];
 }) {
   const [editingTitle, setEditingTitle] = useState(false);
-  const [tempTitle, setTempTitle] = useState(task.title);
+  const [taskTitle, setTasktitle] = useState(task.title);
+  const [isdeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
-  const columns = useQuery(api.columns.getAllColumns, {
-    project_id: projectId,
+  const updateTask = useMutation(api.tasks.updateTask);
+  const currentUser = useQuery(api.users.getCurrentUser);
+  const allUsers = useQuery(api.users.getAllUsers);
+
+  const userOptions = allUsers?.map((user) => ({
+    value: user.id,
+    label: user.name ?? "Unknown User",
+  }));
+
+  const statusOptions = allColumns?.map((column) => ({
+    value: column.id,
+    label: column.name,
+  }));
+
+  const priorityOptions = [
+    { value: "low", label: "Low" },
+    { value: "medium", label: "Medium" },
+    { value: "high", label: "High" },
+  ];
+
+  const form = useForm<TaskUpdateData>({
+    resolver: zodResolver(TaskUpdateSchema),
+    defaultValues: {
+      assignee: [],
+      start_date: "",
+      end_date: "",
+      column_id: "",
+      priority: "low",
+    },
   });
-  console.log("columns", columns);
-  console.log("Tasks", task);
 
-  const handleTitleSave = () => {
+  useEffect(() => {
+    if (open && task) {
+      form.reset({
+        start_date: task.start_date,
+        end_date: task.end_date,
+        assignee:
+          task.assignee?.map((item) =>
+            typeof item === "string" ? item : item.id
+          ) || [],
+        column_id: task.column_id,
+        priority: task.priority,
+      });
+    }
+  }, [task, open, form]);
+
+  const handleTitleSave = async () => {
     setEditingTitle(false);
+    try {
+      await updateTask({
+        taskId: task.id as Id<"tasks">,
+        title: taskTitle,
+        updated_by: currentUser?.id as Id<"users">,
+      });
+      toast.success(`Task title updated successfully`);
+    } catch (err) {
+      console.warn(err);
+      toast.error("Unable to update title");
+    }
   };
 
-  const handleDeleteTask = () => {
-    setIsOpen(false);
+  const handleDeleteTask = async () => {
+    setIsDeleteModalOpen(true);
   };
+
+  async function onSubmit(values: TaskUpdateData) {
+    try {
+      await updateTask({
+        updated_by: currentUser?.id as Id<"users">,
+        taskId: task.id as Id<"tasks">,
+        column_id: values.column_id as Id<"columns">,
+        start_date: values.start_date,
+        end_date: values.end_date,
+        priority: values.priority,
+      });
+      toast.success("Task updated successfully");
+    } catch (err) {
+      console.log(err);
+      toast.error("Failed to Update the data");
+    }
+  }
 
   return (
-    <Sheet open={open} onOpenChange={setIsOpen}>
-      <SheetContent className="w-full sm:max-w-xl">
-        <SheetHeader>
-          <SheetTitle className="text-xl font-bold">Task Details </SheetTitle>
-        </SheetHeader>
+    <>
+      <DeleteTaskModal
+        open={isdeleteModalOpen}
+        setOpen={setIsDeleteModalOpen}
+        task={task}
+      />
 
-        <div className="p-4 space-y-6 overflow-y-auto max-h-[90vh]">
-          <div className="flex justify-between items-start">
-            {editingTitle ? (
-              <Input
-                autoFocus
-                value={tempTitle}
-                onChange={(e) => setTempTitle(e.target.value)}
-                onBlur={handleTitleSave}
-                onKeyDown={(e) => e.key === "Enter" && handleTitleSave()}
-                className="text-lg font-medium"
-              />
-            ) : (
-              <>
-                <span className="text-lg font-semibold">{task.title}</span>
+      <Sheet open={open} onOpenChange={setIsOpen}>
+        <SheetContent className="w-full sm:max-w-xl flex flex-col">
+          <SheetHeader>
+            <SheetTitle className="text-xl font-bold">
+              <div className="flex items-center gap-2">
+                {editingTitle ? (
+                  <Input
+                    autoFocus
+                    value={taskTitle}
+                    onChange={(e) => setTasktitle(e.target.value)}
+                    onBlur={handleTitleSave}
+                    onKeyDown={(e) => e.key === "Enter" && handleTitleSave()}
+                    className="text-lg font-medium"
+                  />
+                ) : (
+                  <>
+                    <span className="text-lg font-semibold">{task.title}</span>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setEditingTitle(true)}
+                    >
+                      <Edit className="h-4 w-4" />
+                    </Button>
+                  </>
+                )}
+              </div>
+            </SheetTitle>
+          </SheetHeader>
+
+          <Form {...form}>
+            <form
+              onSubmit={form.handleSubmit(onSubmit)}
+              className="flex flex-col flex-1"
+            >
+              <ScrollArea className="h-[83vh]  p-4">
+                <div className="space-y-6 pb-20 px-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <FormSelect
+                      control={form.control}
+                      name="column_id"
+                      label="Status"
+                      options={statusOptions!}
+                      required
+                    />
+                    <FormSelect
+                      control={form.control}
+                      name="priority"
+                      label="Priority"
+                      options={priorityOptions}
+                      required
+                    />
+                    <FormDatePicker
+                      control={form.control}
+                      name="start_date"
+                      label="Start Date"
+                      placeholder="Select Start Date"
+                    />
+                    <FormDatePicker
+                      control={form.control}
+                      name="end_date"
+                      label="End Date"
+                      placeholder="Select End Date"
+                    />
+                  </div>
+
+                  <FormMultiSelect
+                    control={form.control}
+                    name="assignee"
+                    label="Team Members"
+                    placeholder="Select assignee"
+                    searchPlaceholder="Search users..."
+                    options={userOptions!}
+                  />
+
+                  <div className="flex flex-col gap-10">
+                    <TaskDescriptionBox task={task} />
+                    <TaskComments task={task} />
+                  </div>
+                </div>
+              </ScrollArea>
+
+              <div className="p-4 border-t flex gap-2">
+                <Button type="submit" variant="primary" className="flex-1">
+                  Update Task
+                </Button>
                 <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setEditingTitle(true)}
+                  type="button"
+                  variant="destructive"
+                  onClick={handleDeleteTask}
+                  className="flex-1"
                 >
-                  <Edit className="h-4 w-4" />
+                  Delete Task
                 </Button>
-              </>
-            )}
-          </div>
-
-          <div>
-            <label className="text-sm font-medium block mb-1">Status</label>
-            <Select value={task.column_id} onValueChange={() => {}}>
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Select status" />
-              </SelectTrigger>
-              <SelectContent>
-                {columns?.map((c) => (
-                  <SelectItem key={c._id} value={c._id}>
-                    {c.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div>
-            <label className="text-sm font-medium block mb-1">Due Date</label>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button variant="outline" className="w-full justify-start">
-                  {task.end_date ? formatDate(task.end_date) : "Pick a date"}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="start">
-                <CalendarComponent
-                  mode="single"
-                  selected={task.end_date ? new Date(task.end_date) : undefined}
-                  onSelect={(d) => {}}
-                  initialFocus
-                />
-              </PopoverContent>
-            </Popover>
-          </div>
-
-          <TaskDescriptionBox value={task.description} onChange={() => {}} />
-
-          <Separator />
-
-          <div className="p-4 border-t flex gap-2">
-            <Button variant="destructive" className="flex-1">
-              <Trash2 className="h-4 w-4 mr-2" /> Delete Task
-            </Button>
-          </div>
-        </div>
-      </SheetContent>
-    </Sheet>
+              </div>
+            </form>
+          </Form>
+        </SheetContent>
+      </Sheet>
+    </>
   );
 }

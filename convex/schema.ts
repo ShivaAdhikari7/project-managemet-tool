@@ -43,7 +43,6 @@ const schema = defineSchema({
     column_id: v.string(),
     title: v.string(),
     description: v.string(),
-    descriptionSummary: v.string(),
     assignee: v.optional(v.array(v.string())),
     end_date: v.optional(v.string()),
     start_date: v.optional(v.string()),
@@ -53,6 +52,19 @@ const schema = defineSchema({
     updated_by: v.optional(v.string()),
     attachments: v.optional(v.array(v.id("_storage"))),
   }),
+  comments: defineTable({
+    content: v.string(),
+    task_id: v.string(),
+    parent_comment_id: v.optional(v.string()),
+    created_by: v.string(),
+    created_at: v.string(),
+    updated_at: v.optional(v.string()),
+    updated_by: v.optional(v.string()),
+    is_edited: v.boolean(),
+  })
+    .index("task_id", ["task_id"])
+    .index("parent_comment_id", ["parent_comment_id"])
+    .index("created_by", ["created_by"]),
 });
 
 export default schema;

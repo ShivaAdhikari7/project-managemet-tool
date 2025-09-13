@@ -23,7 +23,7 @@ export function FormTextarea<T extends FieldValues>({
   name,
   label,
   placeholder,
-  rows = 4,
+  rows = 10,
   required = false,
   className = "resize-none",
 }: FormTextareaProps<T>) {

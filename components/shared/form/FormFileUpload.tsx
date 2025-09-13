@@ -103,7 +103,7 @@ export function FormFileUpload<T extends FieldValues>({
             </FormLabel>
             <FormControl>
               <div
-                className={`relative border-2 border-dashed rounded-lg p-6 transition-colors ${
+                className={`relative border-2 border-dashed rounded-lg p-2 transition-colors ${
                   isDragOver
                     ? "border-blue-500 bg-blue-50"
                     : "border-gray-300 hover:border-gray-400"
@@ -117,7 +117,7 @@ export function FormFileUpload<T extends FieldValues>({
                   multiple={multiple}
                   accept={accept}
                   onChange={handleFileChange}
-                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                  className="absolute inset-0 w-full max-h-[20px] opacity-0 cursor-pointer"
                 />
                 <div className="text-center">
                   <div className="text-gray-600">

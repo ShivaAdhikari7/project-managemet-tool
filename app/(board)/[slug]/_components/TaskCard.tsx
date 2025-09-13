@@ -10,8 +10,9 @@ import { Task } from "@/schema/task";
 import { TUser } from "@/schema/user";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ColumnWithTasks } from "@/schema/columns";
+import { Column, ColumnWithTasks } from "@/schema/columns";
 import { Id } from "@/convex/_generated/dataModel";
+import { formatDate } from "@/lib/utils";
 
 const getPriorityColor = (priority: string) => {
   switch (priority) {
@@ -29,9 +30,11 @@ const getPriorityColor = (priority: string) => {
 export default function SortableTask({
   task,
   projectId,
+  allColumns,
 }: {
   task: Task;
   projectId?: string;
+  allColumns?: Column[];
 }) {
   const {
     attributes,
@@ -66,7 +69,7 @@ export default function SortableTask({
         open={open}
         setIsOpen={setIsOpen}
         task={task as Task}
-        projectId={projectId as Id<"projects">}
+        allColumns={allColumns as Column[]}
       />
 
       <div
@@ -94,9 +97,9 @@ export default function SortableTask({
         </p>
 
         <div className="flex items-center justify-between text-xs text-muted-foreground border-t border-border pt-3">
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-2">
             <Calendar className="h-3 w-3 text-primary" />
-            {task.created_at}
+            {formatDate(task?.created_at?.toString())}
           </div>
           <div className="flex -space-x-2">
             {task?.assignee?.map((assignee: TUser, i: number) => (

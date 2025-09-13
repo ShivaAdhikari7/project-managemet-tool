@@ -16,7 +16,6 @@ export const TaskSchema = z.object({
   sort_order: z.number(),
   created_at: z.string().optional(),
   created_by: z.string().optional(),
-  descriptionSummary: z.string().min(1, { message: "Summary is required" }),
   attachments: z.any().optional(),
 });
 
@@ -24,8 +23,8 @@ export const TaskFormSchema = z
   .object({
     title: z.string().min(1, { message: "Task title is required" }),
     description: z.string().min(1, { message: "Description is required" }),
-    descriptionSummary: z.string().min(1, { message: "Summary is required" }),
-    assignee: z.array(z.string()).min(0), // Allow empty array
+    assignee: z.array(z.string()).min(0),
+    column_id: z.string().optional(),
     priority: z.enum(["low", "medium", "high"], {
       message: "Please select a valid priority",
     }),
@@ -52,5 +51,8 @@ export const TaskFormSchema = z
     }
   );
 
+export const TaskUpdateSchema = TaskFormSchema.partial();
+
 export type Task = z.infer<typeof TaskSchema>;
 export type TaskFormData = z.infer<typeof TaskFormSchema>;
+export type TaskUpdateData = z.infer<typeof TaskUpdateSchema>;

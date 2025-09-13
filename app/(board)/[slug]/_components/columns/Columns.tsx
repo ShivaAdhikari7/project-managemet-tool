@@ -16,9 +16,9 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
 import { Id } from "@/convex/_generated/dataModel";
-import { AddTaskModal } from "../Tasks/AddTaskModal";
+import { AddTaskModal } from "../tasks/AddTaskModal";
 import { Task } from "@/schema/task";
-import { ColumnWithTasks } from "@/schema/columns";
+import { Column, ColumnWithTasks } from "@/schema/columns";
 import {
   SortableContext,
   verticalListSortingStrategy,
@@ -32,12 +32,16 @@ interface ColumnProps {
   name: string;
   columns: ColumnWithTasks;
   userId?: string;
+  projectId?: string;
+  allColumns?: Column[];
 }
 
 export default function DroppableColumn({
   name,
   columns,
   userId,
+  projectId,
+  allColumns,
 }: ColumnProps) {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -259,7 +263,8 @@ export default function DroppableColumn({
                   <SortableTask
                     key={task.id}
                     task={task as Task}
-                    projectId={columns.project_id}
+                    projectId={projectId}
+                    allColumns={allColumns}
                   />
                 ))}
               </div>

@@ -25,10 +25,10 @@ export const DeleteTaskModal = ({
   setOpen,
   task,
 }: DeleteTaskModalProps) => {
-  const delteTask = useMutation(api.tasks.deleteTask);
+  const deleteTask = useMutation(api.tasks.deleteTask);
   const handleDeleteTask = async () => {
     try {
-      await delteTask({ taskId: task.id as Id<"tasks"> });
+      await deleteTask({ taskId: task.id as Id<"tasks"> });
       toast.success(`${task.title} have been deleted successfully`);
     } catch (err) {
       toast.error("Unable to delete task ");

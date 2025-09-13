@@ -14,7 +14,6 @@ export const addTask = mutation({
     end_date: v.optional(v.string()),
     created_by: v.string(),
     priority: v.union(v.literal("low"), v.literal("medium"), v.literal("high")),
-    descriptionSummary: v.string(),
     sort_order: v.number(),
     attachments: v.optional(v.array(v.id("_storage"))),
   },
@@ -79,13 +78,12 @@ export const getAllColumnsTask = query({
           column_id: task.column_id,
           title: task.title,
           description: task.description,
-          descriptionSummary: task.descriptionSummary,
           assignee: populatedAssignees,
           priority: task.priority,
           start_date: task.start_date ?? null,
           end_date: task.end_date ?? null,
           sort_order: task.sort_order,
-          created_at: task._creationTime.toString() ?? null,
+          created_at: task._creationTime ? new Date(task._creationTime) : null,
           created_by: task.created_by ?? null,
           attachments: attachmentUrls.filter(Boolean),
         };
@@ -101,15 +99,18 @@ export const getAllColumnsTask = query({
 export const updateTask = mutation({
   args: {
     taskId: v.id("tasks"),
-    title: v.string(),
-    descriptionSummary: v.string(),
-    description: v.string(),
+    title: v.optional(v.string()),
+    description: v.optional(v.string()),
     assignee: v.optional(v.array(v.string())),
-    column_id: v.id("columns"),
-    sort_order: v.number(),
-    created_by: v.id("users"),
-    priority: v.union(v.literal("low"), v.literal("medium"), v.literal("high")),
-    updated_by: v.id("users"),
+    start_date: v.optional(v.string()),
+    end_date: v.optional(v.string()),
+    column_id: v.optional(v.id("columns")),
+    sort_order: v.optional(v.number()),
+    created_by: v.optional(v.id("users")),
+    priority: v.optional(
+      v.union(v.literal("low"), v.literal("medium"), v.literal("high"))
+    ),
+    updated_by: v.optional(v.id("users")),
     attachments: v.optional(v.array(v.id("_storage"))),
   },
   handler: async (ctx, args) => {
@@ -124,9 +125,7 @@ export const updateTask = mutation({
       ...rest,
     });
 
-    const updatedTask = ctx.db.get(taskId);
-
-    return { success: true, updatedTask };
+    return { success: true };
   },
 });
 

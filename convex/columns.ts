@@ -88,7 +88,6 @@ export const getAllColumnsWithTasks = query({
               column_id: task.column_id,
               title: task.title,
               description: task.description,
-              descriptionSummary: task.descriptionSummary,
               assignee: populatedAssignees,
               priority: task.priority,
               start_date: task.start_date ?? null,
@@ -111,7 +110,7 @@ export const getAllColumnsWithTasks = query({
       })
     );
 
-    console.log(columnsWithTasks);
+    // console.log(columnsWithTasks);
 
     return columnsWithTasks;
   },

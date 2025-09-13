@@ -61,7 +61,6 @@ export function AddTaskModal({
       end_date: "",
       start_date: "",
       priority: "high",
-      descriptionSummary: "",
       attachments: [],
     },
   });
@@ -79,7 +78,6 @@ export function AddTaskModal({
         column_id,
         created_by: currentUser?.id || "",
         description: validatedData.description.trim(),
-        descriptionSummary: validatedData.descriptionSummary.trim(),
         assignee: validatedData.assignee,
         end_date: validatedData.end_date || "",
         start_date: validatedData.start_date || "",
@@ -92,7 +90,7 @@ export function AddTaskModal({
 
       if (result?.success && result.addedTask) {
         toast.success(`Task "${result.addedTask.title}" created successfully`);
-        form.reset();
+        // form.reset();
         setIsOpen(false);
       } else {
         throw new Error("No result returned from addTask");
@@ -153,15 +151,8 @@ export function AddTaskModal({
               options={userOptions}
             />
 
-            <FormInput
-              control={form.control}
-              name="descriptionSummary"
-              label="Summary"
-              placeholder="Quick summary of the task"
-              required
-            />
-
             <FormTextarea
+              className="min-h-[10rem]"
               control={form.control}
               name="description"
               label="Detailed Description"

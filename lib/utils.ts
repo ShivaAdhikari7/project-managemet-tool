@@ -1,13 +1,21 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { Project } from "@/schema/project";
+import { formatDistanceToNow, isToday, isYesterday } from "date-fns";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export const formatDate = (dateString: string) => {
-  return new Date(dateString).toLocaleDateString("en-US", {
+export const formatDate = (dateValue?: string | number) => {
+  if (!dateValue) return "";
+
+  const timestamp =
+    typeof dateValue === "string" ? Number(dateValue) : dateValue;
+
+  const date = new Date(timestamp);
+
+  return date.toLocaleDateString("en-US", {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -25,4 +33,16 @@ export const getPriorityColor = (priority: Project["priority"]) => {
     default:
       return "bg-muted text-muted-foreground border-border";
   }
+};
+
+export const formatRealtiveTime = (dateString: string) => {
+  const date = new Date(dateString);
+
+  const diffInSeconds = (Date.now() - date.getTime()) / 1000;
+
+  if (diffInSeconds < 60) {
+    return "Just now";
+  }
+
+  return formatDistanceToNow(date, { addSuffix: true });
 };

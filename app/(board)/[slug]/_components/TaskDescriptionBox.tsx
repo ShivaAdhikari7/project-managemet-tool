@@ -9,22 +9,27 @@ import { api } from "@/convex/_generated/api";
 import { useMutation } from "convex/react";
 
 import remarkBreaks from "remark-breaks";
+import { Task } from "@/schema/task";
+import { Id } from "@/convex/_generated/dataModel";
+import { toast } from "sonner";
 
-export function TaskDescriptionBox({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (v: string) => void;
-}) {
+export function TaskDescriptionBox({ task }: { task: Task }) {
   const [editing, setEditing] = useState(false);
-  const [tempValue, setTempValue] = useState(value);
+  const [description, setDescription] = useState(task.description);
 
   const updateTask = useMutation(api.tasks.updateTask);
 
   const handleSave = () => {
-    if (tempValue.trim() !== value) onChange(tempValue.trim());
     setEditing(false);
+    try {
+      updateTask({
+        taskId: task.id as Id<"tasks">,
+        description: description,
+      });
+      toast.success("Description updated successfully");
+    } catch (err) {
+      // toast.error("Failed to update description");
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -33,7 +38,7 @@ export function TaskDescriptionBox({
       handleSave();
       (e.target as HTMLTextAreaElement).blur();
     } else if (e.key === "Escape") {
-      setTempValue(value);
+      setDescription(task.description);
       setEditing(false);
     }
   };
@@ -52,8 +57,8 @@ export function TaskDescriptionBox({
       {editing ? (
         <Textarea
           autoFocus
-          value={tempValue}
-          onChange={(e) => setTempValue(e.target.value)}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
           onBlur={handleSave}
           onKeyDown={handleKeyDown}
           rows={5}
@@ -68,7 +73,7 @@ export function TaskDescriptionBox({
               ),
             }}
           >
-            {value || "No description provided."}
+            {task.description || "No description provided."}
           </ReactMarkdown>
         </div>
       )}
