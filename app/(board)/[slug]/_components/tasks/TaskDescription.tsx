@@ -42,7 +42,6 @@ export function TaskDescriptionSheet({
   task: Task;
   allColumns?: Column[];
 }) {
-  console.log("Taks", task);
   const [editingTitle, setEditingTitle] = useState(false);
   const [taskTitle, setTasktitle] = useState(task.title);
   const [isdeleteModalOpen, setIsDeleteModalOpen] = useState(false);

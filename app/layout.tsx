@@ -47,9 +47,7 @@ export default function RootLayout({
             <ConvexClientProvider>
               <div className="flex flex-col">
                 <div className="w-full border-b">
-                  <div className="container mx-auto">
-                    <Navigation />
-                  </div>
+                  <Navigation />
                 </div>
 
                 {children}

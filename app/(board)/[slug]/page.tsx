@@ -1,4 +1,5 @@
 "use client";
+
 import { api } from "@/convex/_generated/api";
 import { useMutation, useQuery } from "convex/react";
 import { useEffect, useState } from "react";
@@ -8,6 +9,7 @@ import DroppableColumn from "./_components/columns/Columns";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Id } from "@/convex/_generated/dataModel";
 import { AddColumnModal } from "./_components/columns/AddColumnModal";
+import { AppSidebar } from "./_components/AppSidebar";
 import {
   DndContext,
   DragEndEvent,
@@ -27,6 +29,12 @@ import {
 import { Task } from "@/schema/task";
 import { Column, ColumnWithTasks } from "@/schema/columns";
 import SortableTask from "./_components/tasks/TaskCard";
+import {
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
+import { Separator } from "@/components/ui/separator";
 
 const BoardPage = () => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -280,67 +288,76 @@ const BoardPage = () => {
 
   return (
     <>
-      <AddColumnModal
-        open={isAddModalOpen}
-        setIsOpen={setIsAddModalOpen}
-        project_id={projectId}
-      />
+      <SidebarProvider>
+        <AppSidebar />
+        <SidebarInset>
+          <header className="bg-background sticky top-0 flex h-16 shrink-0 items-center gap-2 border-b px-4">
+            <SidebarTrigger className="-ml-1" />
+            <Separator orientation="vertical" className="mr-2 h-4" />
+          </header>
+          <AddColumnModal
+            open={isAddModalOpen}
+            setIsOpen={setIsAddModalOpen}
+            project_id={projectId}
+          />
 
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCorners}
-        onDragStart={handleDragStart}
-        onDragOver={handleDragOver}
-        onDragEnd={handleDragEnd}
-      >
-        <ScrollArea className="min-h-[92vh] container mx-auto pt-10">
-          <div className="flex flex-row gap-6 container mx-auto min-w-fit">
-            <SortableContext
-              items={columns.map((col) => col.id)}
-              strategy={horizontalListSortingStrategy}
-            >
-              {columns?.map((item) => (
-                <DroppableColumn
-                  key={item.id}
-                  name={item.name}
-                  columns={item as ColumnWithTasks}
-                  userId={user?.id}
-                  allColumns={columns as Column[]}
-                />
-              ))}
-            </SortableContext>
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCorners}
+            onDragStart={handleDragStart}
+            onDragOver={handleDragOver}
+            onDragEnd={handleDragEnd}
+          >
+            <ScrollArea className="min-h-[92vh] container mx-auto pt-10">
+              <div className="flex flex-row gap-6 container mx-auto min-w-fit">
+                <SortableContext
+                  items={columns.map((col) => col.id)}
+                  strategy={horizontalListSortingStrategy}
+                >
+                  {columns?.map((item) => (
+                    <DroppableColumn
+                      key={item.id}
+                      name={item.name}
+                      columns={item as ColumnWithTasks}
+                      userId={user?.id}
+                      allColumns={columns as Column[]}
+                    />
+                  ))}
+                </SortableContext>
 
-            <div
-              className="w-80 shrink-0 rounded-xl border-2 border-dashed h-16 border-gray-300 dark:border-gray-600 flex items-center justify-center cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-200 hover:border-gray-400 dark:hover:border-gray-500"
-              onClick={handleAddColumn}
-            >
-              <div className="flex justify-center gap-2 items-center text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-gray-100 transition-colors">
-                <Plus className="h-5 w-5" />
-                <span className="text-sm font-medium">Add Column</span>
+                <div
+                  className="w-80 shrink-0 rounded-xl border-2 border-dashed h-16 border-gray-300 dark:border-gray-600 flex items-center justify-center cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-200 hover:border-gray-400 dark:hover:border-gray-500"
+                  onClick={handleAddColumn}
+                >
+                  <div className="flex justify-center gap-2 items-center text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-gray-100 transition-colors">
+                    <Plus className="h-5 w-5" />
+                    <span className="text-sm font-medium">Add Column</span>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
 
-          <ScrollBar orientation="horizontal" />
-        </ScrollArea>
+              <ScrollBar orientation="horizontal" />
+            </ScrollArea>
 
-        <DragOverlay>
-          {activeTask && (
-            <div className="rotate-3 transform">
-              <SortableTask task={activeTask} />
-            </div>
-          )}
-          {activeColumn && (
-            <div className="rotate-2 transform opacity-90">
-              <DroppableColumn
-                name={activeColumn.name}
-                columns={activeColumn}
-                userId={user?.id}
-              />
-            </div>
-          )}
-        </DragOverlay>
-      </DndContext>
+            <DragOverlay>
+              {activeTask && (
+                <div className="rotate-3 transform">
+                  <SortableTask task={activeTask} />
+                </div>
+              )}
+              {activeColumn && (
+                <div className="rotate-2 transform opacity-90">
+                  <DroppableColumn
+                    name={activeColumn.name}
+                    columns={activeColumn}
+                    userId={user?.id}
+                  />
+                </div>
+              )}
+            </DragOverlay>
+          </DndContext>
+        </SidebarInset>
+      </SidebarProvider>
     </>
   );
 };
