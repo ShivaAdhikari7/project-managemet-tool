@@ -25,7 +25,6 @@ export const createComment = mutation({
 export const getTaskComments = query({
   args: { task_id: v.string() },
   handler: async (ctx, args) => {
-    console.log(args.task_id);
     const comments = await ctx.db
       .query("comments")
       .withIndex("task_id", (q) => q.eq("task_id", args.task_id))

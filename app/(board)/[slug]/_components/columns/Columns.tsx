@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { DeleteColumnModal } from "./DeleteColumnModal";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import TaskCard from "../TaskCard";
+import TaskCard from "../tasks/TaskCard";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
@@ -26,7 +26,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useDroppable } from "@dnd-kit/core";
-import SortableTask from "../TaskCard";
+import SortableTask from "../tasks/TaskCard";
 
 interface ColumnProps {
   name: string;

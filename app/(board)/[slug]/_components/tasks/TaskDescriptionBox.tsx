@@ -28,7 +28,7 @@ export function TaskDescriptionBox({ task }: { task: Task }) {
       });
       toast.success("Description updated successfully");
     } catch (err) {
-      // toast.error("Failed to update description");
+      toast.error("Failed to update description");
     }
   };
 

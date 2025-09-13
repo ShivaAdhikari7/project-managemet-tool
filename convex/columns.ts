@@ -72,16 +72,16 @@ export const getAllColumnsWithTasks = query({
               })
             );
 
-            const attachmentUrls = await Promise.all(
-              (task.attachments ?? []).map(async (storageId) => {
-                try {
-                  return await ctx.storage.getUrl(storageId as Id<"_storage">);
-                } catch (err) {
-                  console.warn(`Failed to fetch attachment ${storageId}`, err);
-                  return null;
-                }
-              })
-            );
+            // const attachmentUrls = await Promise.all(
+            //   (task.attachments ?? []).map(async (storageId) => {
+            //     try {
+            //       return await ctx.storage.getUrl(storageId as Id<"_storage">);
+            //     } catch (err) {
+            //       console.warn(`Failed to fetch attachment ${storageId}`, err);
+            //       return null;
+            //     }
+            //   })
+            // );
 
             return {
               id: task._id.toString(),
@@ -95,7 +95,7 @@ export const getAllColumnsWithTasks = query({
               sort_order: task.sort_order,
               created_at: task._creationTime.toString() ?? null,
               created_by: task.created_by ?? null,
-              attachments: attachmentUrls.filter(Boolean),
+              attachments: task.attachments,
             };
           })
         );
@@ -109,8 +109,6 @@ export const getAllColumnsWithTasks = query({
         };
       })
     );
-
-    // console.log(columnsWithTasks);
 
     return columnsWithTasks;
   },

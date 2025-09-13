@@ -90,7 +90,7 @@ export function AddTaskModal({
 
       if (result?.success && result.addedTask) {
         toast.success(`Task "${result.addedTask.title}" created successfully`);
-        // form.reset();
+        form.reset();
         setIsOpen(false);
       } else {
         throw new Error("No result returned from addTask");

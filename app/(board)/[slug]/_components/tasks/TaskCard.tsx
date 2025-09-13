@@ -10,8 +10,7 @@ import { Task } from "@/schema/task";
 import { TUser } from "@/schema/user";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Column, ColumnWithTasks } from "@/schema/columns";
-import { Id } from "@/convex/_generated/dataModel";
+import { Column } from "@/schema/columns";
 import { formatDate } from "@/lib/utils";
 
 const getPriorityColor = (priority: string) => {
@@ -29,7 +28,6 @@ const getPriorityColor = (priority: string) => {
 
 export default function SortableTask({
   task,
-  projectId,
   allColumns,
 }: {
   task: Task;

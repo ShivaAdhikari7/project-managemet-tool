@@ -90,8 +90,6 @@ export const getAllColumnsTask = query({
       })
     );
 
-    console.log(tasksWithAssignees);
-
     return tasksWithAssignees;
   },
 });

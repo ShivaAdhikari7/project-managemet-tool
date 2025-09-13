@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { Edit } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area"; // Fixed import
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 import {
   Sheet,
@@ -27,8 +27,9 @@ import { Form } from "@/components/ui/form";
 import { FormSelect } from "@/components/shared/form/FormSelect";
 import { FormDatePicker } from "@/components/shared/form/FormDatePicker";
 import { FormMultiSelect } from "@/components/shared/form/FormMultiSelect";
-import { DeleteTaskModal } from "./tasks/DeleteTaskModal";
-import { TaskComments } from "./comments/TaskComments";
+import { DeleteTaskModal } from "./DeleteTaskModal";
+import { TaskComments } from "../comments/TaskComments";
+import { TaskAttachments } from "./TaskAttachments";
 
 export function TaskDescriptionSheet({
   open,
@@ -41,6 +42,7 @@ export function TaskDescriptionSheet({
   task: Task;
   allColumns?: Column[];
 }) {
+  console.log("Taks", task);
   const [editingTitle, setEditingTitle] = useState(false);
   const [taskTitle, setTasktitle] = useState(task.title);
   const [isdeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -212,6 +214,7 @@ export function TaskDescriptionSheet({
 
                   <div className="flex flex-col gap-10">
                     <TaskDescriptionBox task={task} />
+                    <TaskAttachments />
                     <TaskComments task={task} />
                   </div>
                 </div>

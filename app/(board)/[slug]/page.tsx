@@ -26,7 +26,7 @@ import {
 } from "@dnd-kit/sortable";
 import { Task } from "@/schema/task";
 import { Column, ColumnWithTasks } from "@/schema/columns";
-import SortableTask from "./_components/TaskCard";
+import SortableTask from "./_components/tasks/TaskCard";
 
 const BoardPage = () => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);

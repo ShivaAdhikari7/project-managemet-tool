@@ -68,21 +68,47 @@ export function FormFileUpload<T extends FieldValues>({
       render={({ field }) => {
         const handleDragOver = (e: React.DragEvent) => {
           e.preventDefault();
+          e.stopPropagation();
+          setIsDragOver(true);
+        };
+
+        const handleDragEnter = (e: React.DragEvent) => {
+          e.preventDefault();
+          e.stopPropagation();
           setIsDragOver(true);
         };
 
         const handleDragLeave = (e: React.DragEvent) => {
           e.preventDefault();
-          setIsDragOver(false);
+          e.stopPropagation();
+          // Only set drag over to false if we're leaving the drop zone entirely
+          if (
+            e.currentTarget &&
+            !e.currentTarget.contains(e.relatedTarget as Node)
+          ) {
+            setIsDragOver(false);
+          }
         };
 
         const handleDrop = (e: React.DragEvent) => {
           e.preventDefault();
+          e.stopPropagation();
           setIsDragOver(false);
 
           const files = Array.from(e.dataTransfer.files);
           const filteredFiles = accept
-            ? files.filter((file) => file.type.match(accept))
+            ? files.filter((file) => {
+                const acceptTypes = accept
+                  .split(",")
+                  .map((type) => type.trim());
+                return acceptTypes.some((acceptType) => {
+                  if (acceptType.includes("*")) {
+                    const baseType = acceptType.split("/")[0];
+                    return file.type.startsWith(baseType);
+                  }
+                  return file.type === acceptType;
+                });
+              })
             : files;
 
           if (filteredFiles.length > 0) {
@@ -103,12 +129,13 @@ export function FormFileUpload<T extends FieldValues>({
             </FormLabel>
             <FormControl>
               <div
-                className={`relative border-2 border-dashed rounded-lg p-2 transition-colors ${
+                className={`relative border-2 border-dashed rounded-lg p-6 transition-colors ${
                   isDragOver
                     ? "border-blue-500 bg-blue-50"
                     : "border-gray-300 hover:border-gray-400"
                 }`}
                 onDragOver={handleDragOver}
+                onDragEnter={handleDragEnter}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
               >
@@ -117,9 +144,9 @@ export function FormFileUpload<T extends FieldValues>({
                   multiple={multiple}
                   accept={accept}
                   onChange={handleFileChange}
-                  className="absolute inset-0 w-full max-h-[20px] opacity-0 cursor-pointer"
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                 />
-                <div className="text-center">
+                {/* <div className="text-center pointer-events-none">
                   <div className="text-gray-600">
                     {isDragOver ? (
                       <p className="text-blue-600 font-medium">
@@ -138,9 +165,9 @@ export function FormFileUpload<T extends FieldValues>({
                       </>
                     )}
                   </div>
-                </div>
+                </div> */}
                 {field.value && (
-                  <div className="mt-3 text-sm text-gray-600">
+                  <div className="mt-3 text-sm text-gray-600 pointer-events-none">
                     {Array.isArray(field.value)
                       ? `${field.value.length} file(s) selected`
                       : "1 file selected"}

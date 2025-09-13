@@ -12,7 +12,6 @@ import {
   MoreHorizontal,
   Trash,
   Edit2,
-  Reply,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -51,8 +50,6 @@ export const TaskComments = ({ task }: { task: Task }) => {
     task_id: task.id,
   });
 
-  console.log(allcomments);
-
   const commentInputRef = useRef<HTMLTextAreaElement | null>(null);
   const replyInputRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -80,7 +77,6 @@ export const TaskComments = ({ task }: { task: Task }) => {
   };
 
   const deleteHandler = (comment: Comment) => {
-    console.log("deleting");
     setIsDeleteModalOpen(true);
     setDeletingComment(comment);
   };
