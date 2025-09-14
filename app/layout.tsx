@@ -20,7 +20,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Avinto PM",
+  title: "Avinto Kanban",
   description: "Internal Project Management Application",
   icons: {
     icon: "/logo.svg",

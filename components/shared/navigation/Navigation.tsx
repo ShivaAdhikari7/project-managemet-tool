@@ -29,7 +29,7 @@ export function Navigation() {
       <div className="flex h-16 items-center justify-between px-4">
         <Link href="/" className="flex items-center gap-2">
           <Image src="/logo.svg" alt="Logo Icon" width={28} height={28} />
-          <span className="font-semibold text-xl">Avinto PM</span>
+          <span className="font-semibold text-xl">Avinto Kanban</span>
         </Link>
 
         <div className="flex items-center gap-4">

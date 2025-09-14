@@ -65,13 +65,13 @@ export function UserDetails({ user, signOut }: UserDetailsProps) {
                 setIsLoading(false);
               }
             }}
-            className="text-red-600 cursor-pointer flex items-center "
+            className=" cursor-pointer flex items-center "
           >
             Logout
             {loading ? (
               <Loader2 className="animate-spin w-4 h-4 text-red-600" />
             ) : (
-              <LogOut className="text-red-600 w-4 h-4" />
+              <LogOut className=" w-4 h-4" />
             )}
           </DropdownMenuItem>
         </DropdownMenuContent>

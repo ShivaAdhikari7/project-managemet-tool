@@ -8,7 +8,7 @@ const Loading = () => {
       <Loader2 className="animate-spin size-12 text-center text-primary" />
       <div className="flex items-center text-3xl gap-3 mb-2">
         <Image src="/logo.svg" width={30} height={30} alt="Logo Icon" />
-        Avinto PM
+        Avinto Kanban
       </div>
     </main>
   );

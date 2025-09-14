@@ -42,7 +42,7 @@ export default function AuthPage() {
             <div className="space-y-4">
               <h1 className="text-4xl tracking-tight text-center flex items-center justify-center gap-2">
                 <Image src="/logo.svg" width={30} height={30} alt="Logo Icon" />
-                Avinto PM
+                Avinto Kanban
               </h1>
               <p className="text-muted-foreground text-lg text-pretty mb-10">
                 Sign in to your account to continue

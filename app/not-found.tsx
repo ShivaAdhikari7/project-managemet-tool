@@ -7,7 +7,7 @@ export default function NotFound() {
       <div className="p-6 rounded-lg flex flex-col items-center gap-2 ">
         <div className="flex items-center text-3xl gap-3 mb-2">
           <Image src="/logo.svg" width={30} height={30} alt="Logo Icon" />
-          Avinto PM
+          Avinto Kanban
         </div>
 
         <p className="text-sm font-light">Could not find requested resource</p>
