@@ -35,8 +35,8 @@ export default function AuthPage() {
   }
 
   return (
-    <section className="flex-1 flex items-center justify-center px-4 py-16 min-h-[86vh] flex-col">
-      <div className="max-w-md w-full space-y-8 text-center">
+    <section className="flex-1 flex items-center justify-center px-4   min-h-[82vh] flex-col">
+      <div className="max-w-md w-full  text-center">
         <Card className="w-full">
           <CardContent className="p-6">
             <div className="space-y-4">

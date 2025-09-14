@@ -1,4 +1,3 @@
-// helper.ts
 import { Doc } from "./_generated/dataModel";
 
 export function toUserResponse(user: Doc<"users">) {

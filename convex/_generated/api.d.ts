@@ -16,7 +16,6 @@ import type {
 import type * as auth from "../auth.js";
 import type * as columns from "../columns.js";
 import type * as comments from "../comments.js";
-import type * as config from "../config.js";
 import type * as files from "../files.js";
 import type * as helper from "../helper.js";
 import type * as http from "../http.js";
@@ -36,7 +35,6 @@ declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   columns: typeof columns;
   comments: typeof comments;
-  config: typeof config;
   files: typeof files;
   helper: typeof helper;
   http: typeof http;

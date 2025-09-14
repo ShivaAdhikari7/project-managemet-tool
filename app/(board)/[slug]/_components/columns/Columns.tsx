@@ -55,20 +55,6 @@ export default function DroppableColumn({
   const inputRef = useRef<HTMLInputElement>(null);
   const updateColumnMutation = useMutation(api.columns.updateColumn);
 
-  // const filteredTasks = useMemo(() => {
-  //   if (!columns.tasks) return;
-
-  //   if (!searchQuery) return columns.tasks;
-
-  //   const query = searchQuery.toLowerCase();
-
-  //   return columns.tasks.filter(
-  //     (task) =>
-  //       task.title.toLowerCase().includes(query) ||
-  //       task.description.toLowerCase().includes(query)
-  //   );
-  // }, [columns.tasks, searchQuery]);
-
   const getTasksToShow = (): Task[] => {
     let tasksToShow: Task[] = [];
 

@@ -1,12 +1,25 @@
 import { convexAuth } from "@convex-dev/auth/server";
 import Google from "@auth/core/providers/google";
 
-const ALLOWED_USERS = {
-  "shivaadhikari499@gmail.com": "admin",
-  "shivaadhikari467@gmail.com": "manager",
-  "imshiv97@gmail.com": "member",
-  "codenshare21@gmail.com": "member",
-} as const;
+const getAllowedUsers = () => {
+  const allowedUsersEnv = process.env.ALLOWED_USERS;
+
+  if (!allowedUsersEnv) {
+    throw new Error("ALLOWED_USERS environment variable is not set");
+  }
+
+  try {
+    return JSON.parse(allowedUsersEnv) as Record<string, string>;
+  } catch (error) {
+    throw new Error(
+      "Invalid JSON format in ALLOWED_USERS environment variable"
+    );
+  }
+};
+
+const ALLOWED_USERS = getAllowedUsers();
+
+console.log("Loaded allowed users:", ALLOWED_USERS);
 
 export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
   providers: [Google],
@@ -21,7 +34,7 @@ export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
         );
       }
 
-      const userRole = ALLOWED_USERS[userEmail as keyof typeof ALLOWED_USERS];
+      const userRole = ALLOWED_USERS[userEmail];
 
       if (existingUserId) {
         await ctx.db.patch(existingUserId, {

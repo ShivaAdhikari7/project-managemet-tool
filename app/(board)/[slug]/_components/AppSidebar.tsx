@@ -1,7 +1,5 @@
 import * as React from "react";
-import { ChevronRight, Plus, ExternalLink } from "lucide-react";
-
-// import { SidebarSearch } from "./SidebarSearch";
+import { Plus, ExternalLink } from "lucide-react";
 
 import {
   Sidebar,
@@ -13,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@radix-ui/react-dropdown-menu";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { SearchBar } from "@/components/shared/SearchBar";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (

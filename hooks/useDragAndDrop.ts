@@ -36,7 +36,6 @@ export const useDragAndDrop = (
     const { active } = event;
     const activeId = active.id as string;
 
-    // Check if dragging a task
     const task = columns
       .flatMap((col) => col.tasks)
       .find((task) => task.id === activeId);
@@ -46,7 +45,6 @@ export const useDragAndDrop = (
       return;
     }
 
-    // Check if dragging a column
     const column = columns.find((col) => col.id === activeId);
     if (column) {
       setActiveColumn(column);
@@ -60,17 +58,14 @@ export const useDragAndDrop = (
     const activeId = active.id as string;
     const overId = over.id as string;
 
-    // If dragging a column, no need to handle drag over
     if (activeColumn) return;
 
-    // Find the active and over tasks
     const activeTask = columns
       .flatMap((col) => col.tasks)
       .find((task) => task.id === activeId);
 
     if (!activeTask) return;
 
-    // Find columns
     const activeColumnId = columns.find((col) =>
       col.tasks.some((task) => task.id === activeId)
     )?.id;
@@ -81,7 +76,6 @@ export const useDragAndDrop = (
 
     if (!activeColumnId) return;
 
-    // If dropping in the same column, handle reordering
     if (activeColumnId === overColumnId) {
       const column = columns.find((col) => col.id === activeColumnId);
       if (!column) return;
@@ -103,7 +97,6 @@ export const useDragAndDrop = (
         });
       }
     } else {
-      // Moving between columns
       const activeColumn = columns.find((col) => col.id === activeColumnId);
       const overColumn = columns.find((col) => col.id === overColumnId);
 
@@ -147,7 +140,6 @@ export const useDragAndDrop = (
     const activeId = active.id as string;
     const overId = over.id as string;
 
-    // Handle column reordering
     if (activeColumn) {
       const oldIndex = columns.findIndex((col) => col.id === activeId);
       const newIndex = columns.findIndex((col) => col.id === overId);
@@ -159,7 +151,6 @@ export const useDragAndDrop = (
       return;
     }
 
-    // Handle task movement
     const activeTask = columns
       .flatMap((col) => col.tasks)
       .find((task) => task.id === activeId);
