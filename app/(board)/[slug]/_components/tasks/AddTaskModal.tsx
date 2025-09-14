@@ -23,6 +23,7 @@ import { FormSelect } from "@/components/shared/form/FormSelect";
 import { FormMultiSelect } from "@/components/shared/form/FormMultiSelect";
 import { FormDatePicker } from "@/components/shared/form/FormDatePicker";
 import { FormFileUpload } from "@/components/shared/form/FormFileUpload";
+import { PRIORITY_OPTIONS } from "@/constants/constants";
 
 interface AddTaskModalProps {
   column_id: string;
@@ -46,12 +47,6 @@ export function AddTaskModal({
       label: user.name ?? "",
     })) ?? [];
 
-  const priorityOptions = [
-    { value: "low", label: "P3" },
-    { value: "medium", label: "P2" },
-    { value: "high", label: "P1" },
-  ];
-
   const form = useForm<TaskFormData>({
     resolver: zodResolver(TaskFormSchema),
     defaultValues: {
@@ -60,7 +55,7 @@ export function AddTaskModal({
       assignee: [],
       end_date: "",
       start_date: "",
-      priority: "high",
+      priority: "P1",
       attachments: [],
     },
   });
@@ -123,7 +118,7 @@ export function AddTaskModal({
                 name="priority"
                 label="Priority"
                 placeholder="Select priority"
-                options={priorityOptions}
+                options={PRIORITY_OPTIONS}
                 required
               />
 

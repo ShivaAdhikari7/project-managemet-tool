@@ -10,7 +10,7 @@ export const TaskSchema = z.object({
   assignee: z.array(TUserSchema).optional(),
   end_date: z.string().optional(),
   start_date: z.string().optional(),
-  priority: z.enum(["low", "medium", "high"], {
+  priority: z.enum(["P1", "P2", "P3"], {
     message: "Please select a valid priority",
   }),
   sort_order: z.number(),
@@ -25,7 +25,7 @@ export const TaskFormSchema = z
     description: z.string().min(1, { message: "Description is required" }),
     assignee: z.array(z.string()).min(0),
     column_id: z.string().optional(),
-    priority: z.enum(["low", "medium", "high"], {
+    priority: z.enum(["P1", "P2", "P3"], {
       message: "Please select a valid priority",
     }),
     start_date: z.string().optional(),

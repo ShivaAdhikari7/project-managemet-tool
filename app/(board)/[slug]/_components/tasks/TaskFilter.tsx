@@ -21,6 +21,7 @@ import { Form } from "@/components/ui/form";
 import { FormSelect } from "@/components/shared/form/FormSelect";
 import { FormDatePicker } from "@/components/shared/form/FormDatePicker";
 import { FormMultiSelect } from "@/components/shared/form/FormMultiSelect";
+import { PRIORITY_OPTIONS } from "@/constants/constants";
 
 export interface FilterValues {
   assignee: string[];
@@ -56,12 +57,6 @@ export function TaskFilter({
     value: user.id,
     label: user.name ?? "Unknown User",
   }));
-
-  const priorityOptions = [
-    { value: "high", label: "P1" },
-    { value: "medium", label: "P2" },
-    { value: "low", label: "P3" },
-  ];
 
   const columnOptions = allColumns?.map((column) => ({
     value: column.id,
@@ -131,7 +126,7 @@ export function TaskFilter({
                     control={form.control}
                     name="priority"
                     label="Priority"
-                    options={priorityOptions}
+                    options={PRIORITY_OPTIONS}
                     placeholder="Select priority"
                   />
 

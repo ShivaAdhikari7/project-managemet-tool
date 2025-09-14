@@ -26,6 +26,7 @@ import { FormTextarea } from "@/components/shared/form/FormTextarea";
 import { FormSelect } from "@/components/shared/form/FormSelect";
 import { FormMultiSelect } from "@/components/shared/form/FormMultiSelect";
 import { FormDatePicker } from "@/components/shared/form/FormDatePicker";
+import { PRIORITY_OPTIONS } from "@/constants/constants";
 
 import { Id } from "@/convex/_generated/dataModel";
 
@@ -54,12 +55,6 @@ export function CreateProjectModal({
       label: user.name ?? "Unnamed User",
     })) ?? [];
 
-  const priorityOptions = [
-    { value: "low", label: "P1" },
-    { value: "medium", label: "P2" },
-    { value: "high", label: "P3" },
-  ];
-
   const statusOptions = [
     { value: "not_started", label: "Not Started" },
     { value: "in_progress", label: "In Progress" },
@@ -77,7 +72,7 @@ export function CreateProjectModal({
       start_date: "",
       end_date: "",
       project_status: "in_progress",
-      priority: "high",
+      priority: "P1",
       created_by: user?.id || "",
     },
   });
@@ -173,7 +168,7 @@ export function CreateProjectModal({
                 name="priority"
                 label="Priority"
                 placeholder="Select priority"
-                options={priorityOptions}
+                options={PRIORITY_OPTIONS}
                 required
               />
 

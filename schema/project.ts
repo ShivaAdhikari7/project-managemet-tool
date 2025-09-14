@@ -28,7 +28,7 @@ export const ProjectSchema = z.object({
     ["not_started", "in_progress", "completed", "on_hold"],
     { message: "Please select a valid project status." }
   ),
-  priority: z.enum(["low", "medium", "high"], {
+  priority: z.enum(["P1", "P2", "P3"], {
     message: "Please select a valid priority.",
   }),
   created_by: z.string().optional(),

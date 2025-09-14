@@ -46,7 +46,7 @@ const schema = defineSchema({
     assignee: v.optional(v.array(v.string())),
     end_date: v.optional(v.string()),
     start_date: v.optional(v.string()),
-    priority: v.union(v.literal("low"), v.literal("medium"), v.literal("high")),
+    priority: v.union(v.literal("P1"), v.literal("P2"), v.literal("P3")),
     sort_order: v.number(),
     created_by: v.string(),
     updated_by: v.optional(v.string()),

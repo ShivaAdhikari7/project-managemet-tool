@@ -30,6 +30,7 @@ import { FormMultiSelect } from "@/components/shared/form/FormMultiSelect";
 import { DeleteTaskModal } from "./DeleteTaskModal";
 import { TaskComments } from "../comments/TaskComments";
 import { TaskAttachments } from "./TaskAttachments";
+import { PRIORITY_OPTIONS } from "@/constants/constants";
 
 export function TaskDescriptionSheet({
   open,
@@ -60,12 +61,6 @@ export function TaskDescriptionSheet({
     label: column.name,
   }));
 
-  const priorityOptions = [
-    { value: "low", label: "P1" },
-    { value: "medium", label: "P2" },
-    { value: "high", label: "P3" },
-  ];
-
   const form = useForm<TaskUpdateData>({
     resolver: zodResolver(TaskUpdateSchema),
     defaultValues: {
@@ -73,7 +68,7 @@ export function TaskDescriptionSheet({
       start_date: "",
       end_date: "",
       column_id: "",
-      priority: "low",
+      priority: "P1",
     },
   });
 
@@ -185,7 +180,7 @@ export function TaskDescriptionSheet({
                       control={form.control}
                       name="priority"
                       label="Priority"
-                      options={priorityOptions}
+                      options={PRIORITY_OPTIONS}
                       required
                     />
                     <FormDatePicker

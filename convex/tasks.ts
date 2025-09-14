@@ -13,7 +13,7 @@ export const addTask = mutation({
     start_date: v.optional(v.string()),
     end_date: v.optional(v.string()),
     created_by: v.string(),
-    priority: v.union(v.literal("low"), v.literal("medium"), v.literal("high")),
+    priority: v.union(v.literal("P1"), v.literal("P2"), v.literal("P3")),
     sort_order: v.number(),
     attachments: v.optional(v.array(v.id("_storage"))),
   },
@@ -106,7 +106,7 @@ export const updateTask = mutation({
     sort_order: v.optional(v.number()),
     created_by: v.optional(v.id("users")),
     priority: v.optional(
-      v.union(v.literal("low"), v.literal("medium"), v.literal("high"))
+      v.union(v.literal("P1"), v.literal("P2"), v.literal("P3"))
     ),
     updated_by: v.optional(v.id("users")),
     attachments: v.optional(v.array(v.id("_storage"))),
