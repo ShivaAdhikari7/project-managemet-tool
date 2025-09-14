@@ -33,6 +33,7 @@ export default function SortableTask({
   task: Task;
   projectId?: string;
   allColumns?: Column[];
+  searchQuery?: string;
 }) {
   const {
     attributes,

@@ -1,5 +1,5 @@
 "use client";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { Plus, MoreHorizontal, Check, X, GripVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,8 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { DeleteColumnModal } from "./DeleteColumnModal";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import TaskCard from "../tasks/TaskCard";
-import { useMutation, useQuery } from "convex/react";
+import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
 import { Id } from "@/convex/_generated/dataModel";
@@ -34,6 +33,8 @@ interface ColumnProps {
   userId?: string;
   projectId?: string;
   allColumns?: Column[];
+  searchQuery?: string;
+  filteredTasks?: Task[];
 }
 
 export default function DroppableColumn({
@@ -42,6 +43,8 @@ export default function DroppableColumn({
   userId,
   projectId,
   allColumns,
+  searchQuery,
+  filteredTasks,
 }: ColumnProps) {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -52,6 +55,41 @@ export default function DroppableColumn({
   const inputRef = useRef<HTMLInputElement>(null);
   const updateColumnMutation = useMutation(api.columns.updateColumn);
 
+  // const filteredTasks = useMemo(() => {
+  //   if (!columns.tasks) return;
+
+  //   if (!searchQuery) return columns.tasks;
+
+  //   const query = searchQuery.toLowerCase();
+
+  //   return columns.tasks.filter(
+  //     (task) =>
+  //       task.title.toLowerCase().includes(query) ||
+  //       task.description.toLowerCase().includes(query)
+  //   );
+  // }, [columns.tasks, searchQuery]);
+
+  const getTasksToShow = (): Task[] => {
+    let tasksToShow: Task[] = [];
+
+    if (filteredTasks && filteredTasks.length > 0) {
+      tasksToShow = filteredTasks.filter(
+        (task) => task.column_id === columns.id
+      );
+    } else {
+      tasksToShow = columns.tasks || [];
+    }
+    if (searchQuery) {
+      tasksToShow = tasksToShow.filter(
+        (task: Task) =>
+          task.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          task.description.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+    return tasksToShow;
+  };
+
+  const tasksToDisplay = getTasksToShow();
   // Sortable for column reordering
   const {
     attributes: columnAttributes,
@@ -220,7 +258,7 @@ export default function DroppableColumn({
               >
                 {name}
                 <span className="ml-1 text-xs bg-primary/10 text-primary px-2 py-1 rounded-full font-medium border border-primary/20">
-                  {columns.tasks.length}
+                  {tasksToDisplay.length}
                 </span>
               </h3>
             )}
@@ -254,17 +292,18 @@ export default function DroppableColumn({
 
         <div className="flex-1 overflow-hidden">
           <SortableContext
-            items={columns.tasks.map((task) => task.id)}
+            items={tasksToDisplay.map((task) => task.id)}
             strategy={verticalListSortingStrategy}
           >
             <ScrollArea className="h-full">
               <div className="p-4 space-y-3">
-                {columns.tasks?.map((task) => (
+                {tasksToDisplay.map((task) => (
                   <SortableTask
                     key={task.id}
                     task={task as Task}
                     projectId={projectId}
                     allColumns={allColumns}
+                    searchQuery={searchQuery}
                   />
                 ))}
               </div>

@@ -27,44 +27,72 @@ interface FormSelectProps<T extends FieldValues> {
   options: SelectOption[];
   required?: boolean;
   className?: string;
+  clearable?: boolean;
+  clearLabel?: string;
 }
 
 export function FormSelect<T extends FieldValues>({
   control,
   name,
   label,
-  placeholder,
+  placeholder = "Select...",
   options,
   required = false,
   className = "w-full",
+  clearable = false,
+  clearLabel = "Clear selection",
 }: FormSelectProps<T>) {
+  const NONE_VALUE = "__none__"; // Special value for placeholder
+
   return (
     <FormField
       control={control}
       name={name}
-      render={({ field }) => (
-        <FormItem>
-          <FormLabel>
-            {label}
-            {required && " *"}
-          </FormLabel>
-          <FormControl>
-            <Select value={field.value} onValueChange={field.onChange}>
-              <SelectTrigger className={className}>
-                <SelectValue placeholder={placeholder} />
-              </SelectTrigger>
-              <SelectContent>
-                {options.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      )}
+      render={({ field }) => {
+        // Set internal value for the Select component
+        const selectValue = field.value ?? NONE_VALUE;
+
+        return (
+          <FormItem>
+            <FormLabel>
+              {label}
+              {required && " *"}
+            </FormLabel>
+            <FormControl className="relative">
+              <Select
+                value={selectValue}
+                onValueChange={(value) => {
+                  if (value === NONE_VALUE || value === "__clear__") {
+                    field.onChange(undefined);
+                  } else {
+                    field.onChange(value);
+                  }
+                }}
+              >
+                <SelectTrigger className={className}>
+                  <SelectValue placeholder={placeholder} />
+                </SelectTrigger>
+                <SelectContent>
+                  {clearable && field.value && (
+                    <SelectItem
+                      value="__clear__"
+                      className="text-muted-foreground"
+                    >
+                      {clearLabel}
+                    </SelectItem>
+                  )}
+                  {options.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        );
+      }}
     />
   );
 }

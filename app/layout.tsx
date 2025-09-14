@@ -7,6 +7,7 @@ import ConvexClientProvider from "@/components/providers/convex-client-provider"
 import { ConvexAuthNextjsServerProvider } from "@convex-dev/auth/nextjs/server";
 import { Navigation } from "@/components/shared/navigation/Navigation";
 import { Toaster } from "@/components/ui/sonner";
+import { ConditionalWrapper } from "@/components/shared/ConditionalWrapper";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -45,14 +46,13 @@ export default function RootLayout({
         >
           <ConvexAuthNextjsServerProvider>
             <ConvexClientProvider>
-              <div className="flex flex-col">
-                <div className="w-full border-b">
-                  <Navigation />
-                </div>
-
-                {children}
-                <Toaster />
+              <div className="fixed top-0 left-0 right-0 z-50 h-16 border-b bg-background">
+                <Navigation />
               </div>
+
+              <ConditionalWrapper>{children}</ConditionalWrapper>
+
+              <Toaster />
             </ConvexClientProvider>
           </ConvexAuthNextjsServerProvider>
         </ThemeProvider>

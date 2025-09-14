@@ -55,9 +55,9 @@ export function CreateProjectModal({
     })) ?? [];
 
   const priorityOptions = [
-    { value: "low", label: "Low" },
-    { value: "medium", label: "Medium" },
-    { value: "high", label: "High" },
+    { value: "low", label: "P1" },
+    { value: "medium", label: "P2" },
+    { value: "high", label: "P3" },
   ];
 
   const statusOptions = [
@@ -135,7 +135,7 @@ export function CreateProjectModal({
           toast.success(
             `Project "${result.addedProject.name}" created successfully`
           );
-          form.reset();
+          // form.reset();
           setIsOpen(false);
         } else {
           throw new Error("No result returned from addProject");

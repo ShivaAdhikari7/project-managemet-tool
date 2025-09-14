@@ -87,6 +87,7 @@ export function Dashboard() {
           <SearchBar
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
+            placeholder="Search Projects by name or description"
           />
           <Button
             variant="primary"

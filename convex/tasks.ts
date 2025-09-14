@@ -179,3 +179,102 @@ export const updateTaskAttachments = mutation({
     return { success: true };
   },
 });
+
+export const getFilteredTasks = query({
+  args: {
+    column_id: v.optional(v.string()),
+    assignee: v.optional(v.array(v.string())),
+    start_date: v.optional(v.string()),
+    end_date: v.optional(v.string()),
+    priority: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    let tasksQuery = ctx.db.query("tasks");
+
+    if (args.column_id) {
+      tasksQuery = tasksQuery.filter((q) =>
+        q.eq(q.field("column_id"), args.column_id)
+      );
+    }
+
+    if (args.priority) {
+      tasksQuery = tasksQuery.filter((q) =>
+        q.eq(q.field("priority"), args.priority)
+      );
+    }
+
+    let allTasks = await tasksQuery.collect();
+
+    if (args.assignee && args.assignee.length > 0) {
+      allTasks = allTasks.filter((task) => {
+        if (!task.assignee || task.assignee.length === 0) return false;
+        return task.assignee.some((userId) => args.assignee!.includes(userId));
+      });
+    }
+
+    if (args.start_date || args.end_date) {
+      allTasks = allTasks.filter((task) => {
+        let matchesDateFilter = true;
+
+        if (args.start_date && task.start_date) {
+          const taskStartDate = new Date(task.start_date);
+          const filterStartDate = new Date(args.start_date);
+          matchesDateFilter =
+            matchesDateFilter && taskStartDate >= filterStartDate;
+        }
+
+        if (args.end_date && task.end_date) {
+          const taskEndDate = new Date(task.end_date);
+          const filterEndDate = new Date(args.end_date);
+          matchesDateFilter = matchesDateFilter && taskEndDate <= filterEndDate;
+        }
+
+        return matchesDateFilter;
+      });
+    }
+
+    const tasksWithAssignees = await Promise.all(
+      allTasks.map(async (task) => {
+        const populatedAssignees = await Promise.all(
+          (task.assignee ?? []).map(async (userId) => {
+            try {
+              const assignee = await ctx.db.get(userId as Id<"users">);
+              return assignee ? toUserResponse(assignee) : null;
+            } catch (err) {
+              console.warn(`Failed to fetch user with Id ${userId}`, err);
+              return null;
+            }
+          })
+        );
+
+        const attachmentUrls = await Promise.all(
+          (task.attachments ?? []).map(async (storageId) => {
+            try {
+              const url = await ctx.storage.getUrl(storageId as Id<"_storage">);
+              return { id: storageId, url };
+            } catch (err) {
+              console.warn(`Failed to fetch attachment ${storageId}`, err);
+              return null;
+            }
+          })
+        );
+        return {
+          id: task._id.toString(),
+          column_id: task.column_id,
+          title: task.title,
+          description: task.description,
+          assignee: populatedAssignees.filter(Boolean),
+          priority: task.priority,
+          start_date: task.start_date ?? null,
+          end_date: task.end_date ?? null,
+          sort_order: task.sort_order,
+          created_at: task._creationTime ?? null,
+          created_by: task.created_by ?? null,
+          attachments: attachmentUrls.filter(Boolean),
+        };
+      })
+    );
+
+    return tasksWithAssignees.sort((a, b) => a.sort_order - b.sort_order);
+  },
+});

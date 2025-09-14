@@ -47,9 +47,9 @@ export function AddTaskModal({
     })) ?? [];
 
   const priorityOptions = [
-    { value: "low", label: "Low" },
-    { value: "medium", label: "Medium" },
-    { value: "high", label: "High" },
+    { value: "low", label: "P3" },
+    { value: "medium", label: "P2" },
+    { value: "high", label: "P1" },
   ];
 
   const form = useForm<TaskFormData>({

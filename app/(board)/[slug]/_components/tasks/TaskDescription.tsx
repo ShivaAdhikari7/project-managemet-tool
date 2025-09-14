@@ -61,9 +61,9 @@ export function TaskDescriptionSheet({
   }));
 
   const priorityOptions = [
-    { value: "low", label: "Low" },
-    { value: "medium", label: "Medium" },
-    { value: "high", label: "High" },
+    { value: "low", label: "P1" },
+    { value: "medium", label: "P2" },
+    { value: "high", label: "P3" },
   ];
 
   const form = useForm<TaskUpdateData>({
@@ -225,9 +225,6 @@ export function TaskDescriptionSheet({
               </ScrollArea>
 
               <div className="p-4 border-t flex gap-2">
-                <Button type="submit" variant="primary" className="flex-1">
-                  Update Task
-                </Button>
                 <Button
                   type="button"
                   variant="destructive"
@@ -235,6 +232,9 @@ export function TaskDescriptionSheet({
                   className="flex-1"
                 >
                   Delete Task
+                </Button>
+                <Button type="submit" variant="primary" className="flex-1">
+                  Update Task
                 </Button>
               </div>
             </form>

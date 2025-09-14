@@ -4,12 +4,13 @@ import { api } from "@/convex/_generated/api";
 import { useMutation, useQuery } from "convex/react";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { Plus } from "lucide-react";
+import { Filter, Plus } from "lucide-react";
 import DroppableColumn from "./_components/columns/Columns";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Id } from "@/convex/_generated/dataModel";
 import { AddColumnModal } from "./_components/columns/AddColumnModal";
 import { AppSidebar } from "./_components/AppSidebar";
+import { SearchBar } from "@/components/shared/SearchBar";
 import {
   DndContext,
   DragEndEvent,
@@ -35,13 +36,18 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
+import { Button } from "@/components/ui/button";
+import { TaskFilter } from "./_components/tasks/TaskFilter";
 
 const BoardPage = () => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
   const params = useParams();
   const projectId = params.slug as string;
   const [hasCreatedDefaults, setHasCreatedDefaults] = useState(false);
   const [columns, setColumns] = useState<ColumnWithTasks[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filteredTasks, setFilteredTasks] = useState<Task[]>([]);
 
   // Drag and Drop state
   const [activeTask, setActiveTask] = useState<Task | null>(null);
@@ -74,6 +80,13 @@ const BoardPage = () => {
 
   const defaultColumns = ["To Do", "In Progress", "Done"];
 
+  const handleFilteredTasks = (tasks: Task[]) => {
+    setFilteredTasks(tasks);
+  };
+
+  const clearFilters = () => {
+    setFilteredTasks([]);
+  };
   useEffect(() => {
     const createDefaultColumns = async () => {
       if (
@@ -288,12 +301,38 @@ const BoardPage = () => {
 
   return (
     <>
+      <TaskFilter
+        allColumns={allColumns as ColumnWithTasks[]}
+        open={isFilterSheetOpen}
+        setIsOpen={setIsFilterSheetOpen}
+        onFilteredTasks={handleFilteredTasks}
+      />
       <SidebarProvider>
         <AppSidebar />
         <SidebarInset>
           <header className="bg-background sticky top-0 flex h-16 shrink-0 items-center gap-2 border-b px-4">
             <SidebarTrigger className="-ml-1" />
-            <Separator orientation="vertical" className="mr-2 h-4" />
+
+            <Separator orientation="vertical" className="mr-2 h-1" />
+            <div className="flex items-center justify-between  w-full">
+              <h3>Project Name</h3>
+              <div className="w-[60%] p-10">
+                <SearchBar
+                  searchQuery={searchQuery}
+                  onSearchChange={setSearchQuery}
+                  placeholder="Search Tasks by name or description"
+                />
+              </div>
+
+              <Button
+                variant="outline"
+                className="flex gap-2 items-center"
+                onClick={() => setIsFilterSheetOpen(true)}
+              >
+                <Filter className="w-4 h-4" />
+                <span className="hidden sm:block">Filter</span>
+              </Button>
+            </div>
           </header>
           <AddColumnModal
             open={isAddModalOpen}
@@ -321,6 +360,8 @@ const BoardPage = () => {
                       columns={item as ColumnWithTasks}
                       userId={user?.id}
                       allColumns={columns as Column[]}
+                      searchQuery={searchQuery}
+                      filteredTasks={filteredTasks}
                     />
                   ))}
                 </SortableContext>
