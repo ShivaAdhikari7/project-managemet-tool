@@ -130,7 +130,7 @@ export function CreateProjectModal({
           toast.success(
             `Project "${result.addedProject.name}" created successfully`
           );
-          // form.reset();
+          form.reset();
           setIsOpen(false);
         } else {
           throw new Error("No result returned from addProject");

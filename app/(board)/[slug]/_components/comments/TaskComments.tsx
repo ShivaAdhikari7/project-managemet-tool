@@ -211,39 +211,41 @@ export const TaskComments = ({ task }: { task: Task }) => {
                         <p className="font-bold text-[0.9rem]">
                           {comment.user.name}
                         </p>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="h-8 w-8 p-0 hover:bg-muted"
+                        {currentUser?.id === comment.created_by && (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-8 w-8 p-0 hover:bg-muted"
+                              >
+                                <MoreHorizontal className="h-5 w-5" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                              align="center"
+                              className="w-48 shadow-xl text-sm dark:bg-black bg-white mr-3 flex flex-col gap-2  rounded-xl p-3"
                             >
-                              <MoreHorizontal className="h-5 w-5" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent
-                            align="center"
-                            className="w-48 shadow-xl text-sm dark:bg-black bg-white mr-3 flex flex-col gap-2  rounded-xl p-3"
-                          >
-                            <DropdownMenuItem
-                              className="flex items-center cursor-pointer gap-2 text-blue-600 dark:text-blue-400"
-                              onClick={() => {
-                                editHandler(comment._id, comment.content);
-                              }}
-                            >
-                              <Edit2 className="w-3 h-3" /> Edit
-                            </DropdownMenuItem>
-                            <Separator />
-                            <DropdownMenuItem
-                              className="text-red-600 dark:text-red-400 cursor-pointer gap-2 flex items-center"
-                              onClick={() => {
-                                deleteHandler(comment as Comment);
-                              }}
-                            >
-                              <Trash className="w-3 h-3" /> Delete
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                              <DropdownMenuItem
+                                className="flex items-center cursor-pointer gap-2 text-blue-600 dark:text-blue-400"
+                                onClick={() => {
+                                  editHandler(comment._id, comment.content);
+                                }}
+                              >
+                                <Edit2 className="w-3 h-3" /> Edit
+                              </DropdownMenuItem>
+                              <Separator />
+                              <DropdownMenuItem
+                                className="text-red-600 dark:text-red-400 cursor-pointer gap-2 flex items-center"
+                                onClick={() => {
+                                  deleteHandler(comment as Comment);
+                                }}
+                              >
+                                <Trash className="w-3 h-3" /> Delete
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        )}
                       </div>
                       {comment.content}
                     </div>
@@ -311,30 +313,32 @@ export const TaskComments = ({ task }: { task: Task }) => {
                             <p className="font-bold text-[0.8rem]">
                               {reply.user.name}
                             </p>
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className="h-8 w-8 p-0 hover:bg-muted"
+                            {currentUser?.id === reply.created_by && (
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-8 w-8 p-0 hover:bg-muted"
+                                  >
+                                    <MoreHorizontal className="h-5 w-5" />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent
+                                  align="center"
+                                  className="w-48 shadow-xl text-sm dark:bg-black bg-white mr-3 flex flex-col gap-2  rounded-xl p-3"
                                 >
-                                  <MoreHorizontal className="h-5 w-5" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent
-                                align="center"
-                                className="w-48 shadow-xl text-sm dark:bg-black bg-white mr-3 flex flex-col gap-2  rounded-xl p-3"
-                              >
-                                <DropdownMenuItem
-                                  className="text-red-600 dark:text-red-400 cursor-pointer gap-2 flex items-center"
-                                  onClick={() => {
-                                    deleteHandler(reply as Comment);
-                                  }}
-                                >
-                                  <Trash className="w-3 h-3" /> Delete
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
+                                  <DropdownMenuItem
+                                    className="text-red-600 dark:text-red-400 cursor-pointer gap-2 flex items-center"
+                                    onClick={() => {
+                                      deleteHandler(reply as Comment);
+                                    }}
+                                  >
+                                    <Trash className="w-3 h-3" /> Delete
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            )}
                           </div>
                           <p className="text-[0.9rem]">{reply.content}</p>
                         </div>

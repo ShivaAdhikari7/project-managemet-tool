@@ -21,6 +21,7 @@ export function Dashboard() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   const allProjects = useQuery(api.projects.getAllProjects);
+  const isAdmin = useQuery(api.users.canManageProjects);
 
   const filteredProjects = useMemo(() => {
     if (!allProjects) return [];
@@ -89,14 +90,16 @@ export function Dashboard() {
             onSearchChange={setSearchQuery}
             placeholder="Search Projects by name or description"
           />
-          <Button
-            variant="primary"
-            className="p-6"
-            onClick={handleOpenCreateModal}
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            Add Project
-          </Button>
+          {isAdmin && (
+            <Button
+              variant="primary"
+              className="p-6"
+              onClick={handleOpenCreateModal}
+            >
+              <Plus className="mr-2 h-4 w-4" />
+              Add Project
+            </Button>
+          )}
         </div>
 
         <CreateProjectModal

@@ -3,7 +3,6 @@
 import { Calendar } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-// import { TaskCardDescription } from "./TaskCardDescription";
 import { TaskDescriptionSheet } from "./TaskDescription";
 import { useState } from "react";
 import { Task } from "@/schema/task";
@@ -12,19 +11,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Column } from "@/schema/columns";
 import { formatDate } from "@/lib/utils";
-
-const getPriorityColor = (priority: string) => {
-  switch (priority) {
-    case "high":
-      return "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-900/20 dark:text-orange-400 dark:border-orange-800";
-    case "medium":
-      return "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800";
-    case "low":
-      return "bg-gray-50 text-gray-700 border-gray-200 dark:bg-gray-900/20 dark:text-gray-400 dark:border-gray-800";
-    default:
-      return "bg-muted text-muted-foreground border-border";
-  }
-};
+import { getPriorityColor } from "@/lib/utils";
 
 export default function SortableTask({
   task,

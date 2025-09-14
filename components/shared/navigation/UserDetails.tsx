@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -22,6 +23,21 @@ interface UserDetailsProps {
 
 export function UserDetails({ user, signOut }: UserDetailsProps) {
   const [loading, setIsLoading] = useState(false);
+  const router = useRouter();
+
+  const handleLogout = async (event: Event) => {
+    event.preventDefault();
+    if (loading) return;
+
+    setIsLoading(true);
+
+    try {
+      await signOut();
+      router.push("/");
+    } finally {
+      setIsLoading(false);
+    }
+  };
   return (
     <>
       <DropdownMenu>
@@ -55,16 +71,7 @@ export function UserDetails({ user, signOut }: UserDetailsProps) {
           <DropdownMenuSeparator />
 
           <DropdownMenuItem
-            onSelect={(event) => {
-              event.preventDefault();
-              if (!loading) {
-                setIsLoading(true);
-
-                signOut();
-
-                setIsLoading(false);
-              }
-            }}
+            onSelect={handleLogout}
             className=" cursor-pointer flex items-center "
           >
             Logout

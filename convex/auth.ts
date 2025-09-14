@@ -1,11 +1,11 @@
 import { convexAuth } from "@convex-dev/auth/server";
 import Google from "@auth/core/providers/google";
-import { DataModel } from "./_generated/dataModel";
 
 const ALLOWED_USERS = {
   "shivaadhikari499@gmail.com": "admin",
   "shivaadhikari467@gmail.com": "manager",
   "imshiv97@gmail.com": "member",
+  "codenshare21@gmail.com": "member",
 } as const;
 
 export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
