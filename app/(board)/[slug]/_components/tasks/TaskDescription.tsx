@@ -79,7 +79,7 @@ export function TaskDescriptionSheet({
         end_date: task.end_date,
         assignee:
           task.assignee?.map((item) =>
-            typeof item === "string" ? item : item.id
+            typeof item === "string" ? item : item?.id
           ) || [],
         column_id: task.column_id,
         priority: task.priority,

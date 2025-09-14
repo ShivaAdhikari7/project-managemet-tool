@@ -6,6 +6,11 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /* Fonts */
+  --primary-font: var(--font-beatrice-trial), sans-serif;
+  --secondary-font: var(--font-helvetica-neue), sans-serif;
+  --tertiary-font: var(--font-lucida-bright), serif;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
@@ -148,6 +153,27 @@
 
   --core-blue-900: #0c437d;
   --core-blue-800: #0c437d;
+}
+.navbar__inner,
+body,
+.docRoot_UBD9,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.font-primary {
+  font-family: var(--primary-font);
+}
+
+p,
+.font-secondary {
+  font-family: var(--secondary-font);
+}
+
+.font-tertiary {
+  font-family: var(--tertiary-font);
 }
 
 @layer base {

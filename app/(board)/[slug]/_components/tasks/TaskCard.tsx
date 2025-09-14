@@ -93,9 +93,9 @@ export default function SortableTask({
                 key={i}
                 className="h-7 w-7 border-2 border-background ring-2 ring-primary/20"
               >
-                <AvatarImage src={assignee.imageUrl ?? "/placeholder.svg"} />
+                <AvatarImage src={assignee?.imageUrl ?? "/logo.svg"} />
                 <AvatarFallback>
-                  {assignee.name
+                  {assignee?.name
                     .split(" ")
                     .map((n: string) => n[0])
                     .join("")}

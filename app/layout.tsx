@@ -8,6 +8,7 @@ import { ConvexAuthNextjsServerProvider } from "@convex-dev/auth/nextjs/server";
 import { Navigation } from "@/components/shared/navigation/Navigation";
 import { Toaster } from "@/components/ui/sonner";
 import { ConditionalWrapper } from "@/components/shared/ConditionalWrapper";
+import { beatriceTrial, lucidaBright, helveticaNeue } from "../lib/fonts";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
