@@ -19,8 +19,6 @@ const getAllowedUsers = () => {
 
 const ALLOWED_USERS = getAllowedUsers();
 
-console.log("Loaded allowed users:", ALLOWED_USERS);
-
 export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
   providers: [Google],
   callbacks: {
