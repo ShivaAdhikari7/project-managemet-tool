@@ -52,6 +52,14 @@ const schema = defineSchema({
     updated_by: v.optional(v.string()),
     attachments: v.optional(v.array(v.id("_storage"))),
   }),
+  resources: defineTable({
+    title: v.string(),
+    url: v.string(),
+    image: v.id("_storage"),
+    project_id: v.string(),
+    created_by: v.string(),
+    created_at: v.string(),
+  }).index("project_id", ["project_id"]),
   comments: defineTable({
     content: v.string(),
     task_id: v.string(),

@@ -72,7 +72,7 @@ const BoardPage = () => {
       />
 
       <SidebarProvider>
-        <AppSidebar />
+        <AppSidebar projectId={projectId} />
 
         <SidebarInset>
           <BoardHeader
